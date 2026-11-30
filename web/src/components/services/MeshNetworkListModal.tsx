@@ -4,12 +4,11 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-hot-toast";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/20/solid";
-import Toast from "../Toast";
 import AnimatedModal from "../ui/AnimatedModal";
 import { Button } from "../ui/Button";
 import { prepareMembers, type NetworkDescriptor, type NetworkMember } from "../../utils/meshNetwork";
+import { showToast } from "../../utils/showToast";
 
 interface Props {
   isOpen: boolean;
@@ -78,13 +77,9 @@ const MeshNetworkListModal: React.FC<Props> = ({
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.custom((t) => (
-        <Toast type="success" body={`Copied ${text} to clipboard`} t={t} />
-      ));
+      showToast("success", `Copied ${text} to clipboard`);
     } catch {
-      toast.custom((t) => (
-        <Toast type="error" body={`Could not copy ${text} to clipboard`} t={t} />
-      ));
+      showToast("error", `Could not copy ${text} to clipboard`);
     }
   };
 

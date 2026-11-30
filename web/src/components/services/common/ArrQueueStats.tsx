@@ -10,13 +10,11 @@ import {
   ChevronDownIcon,
   Cog6ToothIcon
 } from "@heroicons/react/24/solid";
-import { toast } from "react-hot-toast";
 
 import { useServiceData } from "../../../hooks/useServiceData";
 import { ArrQueueItem } from "../../../types/service";
 import { ArrMessage } from "./ArrMessage";
 import { api } from "../../../utils/api";
-import Toast from "../../../components/Toast";
 import AnimatedModal from "../../ui/AnimatedModal";
 import { StatsSkeleton } from "../../ui/StatsSkeleton";
 import { CollapsibleSection } from "../../ui/CollapsibleSection";
@@ -31,6 +29,7 @@ import {
   QUEUE_REMOVE_DISABLED_REASON
 } from "./ArrQueueDelete";
 import { serviceLink } from "../../../utils/serviceLink";
+import { showToast } from "../../../utils/showToast";
 
 type SelectOption<T extends string> = {
   value: T;
@@ -168,10 +167,10 @@ export const ArrQueueStats: React.FC<Props> = ({ instanceId, serviceType }) => {
 
       setShowDeleteModal(false);
       setSelectedItem(null);
-      toast.custom((t) => <Toast type="success" body="Successfully removed from queue" t={t} />);
+      showToast("success", "Successfully removed from queue");
     } catch (error) {
       console.error("Failed to delete queue item:", error);
-      toast.custom((t) => <Toast type="error" body="Failed to remove from queue" t={t} />);
+      showToast("error", "Failed to remove from queue");
     }
   };
 
