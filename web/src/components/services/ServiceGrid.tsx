@@ -28,7 +28,6 @@ import {
 interface ServiceGridProps {
   services: Service[];
   onRemoveService: (instanceId: string) => void;
-  isConnected?: boolean;
   isLoading?: boolean;
 }
 
@@ -77,13 +76,9 @@ const persistOrder = (services: Service[]) => {
 const DraggableServiceCard = ({
   service,
   onRemove,
-  isConnected,
-  isInitialLoad,
 }: {
   service: Service;
   onRemove: () => void;
-  isConnected: boolean;
-  isInitialLoad?: boolean;
 }) => {
   const {
     attributes,
@@ -109,8 +104,6 @@ const DraggableServiceCard = ({
       <ServiceCard
         service={service}
         onRemove={onRemove}
-        isConnected={isConnected}
-        isInitialLoad={isInitialLoad}
         dragHandleProps={{ ...attributes, ...listeners }}
         isDragging={isDragging}
       />
@@ -121,7 +114,6 @@ const DraggableServiceCard = ({
 export const ServiceGrid = ({
   services = [],
   onRemoveService,
-  isConnected = true,
   isLoading = false,
 }: ServiceGridProps) => {
   const [items, setItems] = useState<Service[]>([]);
@@ -243,7 +235,6 @@ export const ServiceGrid = ({
                 key={service.instanceId}
                 service={service}
                 onRemove={() => handleRemoveService(service.instanceId)}
-                isConnected={isConnected}
               />
             ))}
           </div>

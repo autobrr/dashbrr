@@ -10,7 +10,7 @@ import logo from "./assets/logo.svg";
 import { serviceTemplates } from "./config/serviceTemplates";
 import { useAuth } from "./hooks/useAuth";
 import { useServiceManagement } from "./hooks/useServiceManagement";
-import { useServiceHealth } from "./hooks/useServiceHealth";
+import { useServiceData } from "./hooks/useServiceData";
 import { ServiceType } from "./types/service";
 
 import Toast from "./components/Toast";
@@ -32,7 +32,7 @@ export default function AppContent() {
     cancelServiceAddition,
   } = useServiceManagement();
   const { logout } = useAuth();
-  const { services } = useServiceHealth();
+  const { services } = useServiceData();
 
   return (
     <div
