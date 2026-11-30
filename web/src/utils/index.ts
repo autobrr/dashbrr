@@ -13,3 +13,17 @@ export function classNames(...classes: (string | boolean | undefined | null)[]):
 export function basePath(): string {
   return new URL(document.baseURI).pathname.replace(/\/$/, "");
 }
+
+export const formatBytes = (value: number): string => {
+  if (!Number.isFinite(value) || value <= 0) return "0 B";
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let current = value;
+  let unit = 0;
+  while (current >= 1024 && unit < units.length - 1) {
+    current /= 1024;
+    unit++;
+  }
+  return `${current.toFixed(current >= 100 ? 0 : 1)} ${units[unit]}`;
+};
+
+export const formatSpeed = (value: number): string => `${formatBytes(value)}/s`;
