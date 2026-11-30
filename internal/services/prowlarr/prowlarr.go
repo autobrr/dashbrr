@@ -128,12 +128,6 @@ func buildIndexerStatsURL(baseURL string, now time.Time) (string, error) {
 	return core.RequestURLQuery(baseURL, query, "/api/v1/indexerstats")
 }
 
-// GetQueue gets the current queue status
-func (s *ProwlarrService) GetQueue(_ context.Context, _ string, _ string) (any, error) {
-	// Prowlarr doesn't have a queue system
-	return nil, nil
-}
-
 func (s *ProwlarrService) GetHealthEndpoint(baseURL string) (string, error) {
 	return core.RequestURL(baseURL, "/api/v1/health")
 }
