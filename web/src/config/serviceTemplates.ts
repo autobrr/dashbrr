@@ -16,7 +16,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/autobrr",
   },
   radarr: {
     name: "Radarr",
@@ -25,7 +24,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/radarr",
   },
   sonarr: {
     name: "Sonarr",
@@ -34,7 +32,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/sonarr",
   },
   whisparr: {
     name: "Whisparr",
@@ -43,7 +40,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/whisparr",
   },
   lidarr: {
     name: "Lidarr",
@@ -52,7 +48,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/lidarr",
   },
   readarr: {
     name: "Readarr",
@@ -61,7 +56,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/readarr",
   },
   bazarr: {
     name: "Bazarr",
@@ -70,7 +64,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/bazarr",
   },
   sabnzbd: {
     name: "SABnzbd",
@@ -79,7 +72,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/sabnzbd",
   },
   nzbget: {
     name: "NZBGet",
@@ -88,7 +80,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/nzbget",
   },
   prowlarr: {
     name: "Prowlarr",
@@ -97,7 +88,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/prowlarr",
   },
   traefik: {
     name: "Traefik",
@@ -106,7 +96,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/traefik",
   },
   overseerr: {
     name: "Overseerr",
@@ -115,7 +104,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/overseerr",
   },
   plex: {
     name: "Plex",
@@ -124,7 +112,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/plex",
   },
   jellyfin: {
     name: "Jellyfin",
@@ -133,7 +120,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/jellyfin",
   },
   emby: {
     name: "Emby",
@@ -142,7 +128,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/emby",
   },
   uptimekuma: {
     name: "Uptime Kuma",
@@ -151,7 +136,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/uptimekuma",
   },
   tailscale: {
     name: "Tailscale",
@@ -159,7 +143,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     type: "tailscale",
     status: "offline",
     url: "",
-    healthEndpoint: "api/health/tailscale",
   },
   netbird: {
     name: "NetBird",
@@ -167,7 +150,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     type: "netbird",
     status: "offline",
     url: "",
-    healthEndpoint: "api/health/netbird",
   },
   maintainerr: {
     name: "Maintainerr",
@@ -176,7 +158,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/maintainerr",
   },
   qui: {
     name: "Qui",
@@ -185,7 +166,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "api/health/qui",
   },
   general: {
     name: "General Service",
@@ -194,7 +174,6 @@ const templates: { [T in CatalogServiceType]: ServiceTemplate & { type: T } } = 
     status: "offline",
     url: "",
     accessUrl: "",
-    healthEndpoint: "",
     apiKey: undefined,
   },
 };

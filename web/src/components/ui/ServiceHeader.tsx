@@ -23,7 +23,6 @@ interface ServiceHeaderProps {
   accessUrl?: string;
   version?: string;
   updateAvailable?: boolean;
-  healthEndpoint?: string;
   onConfigure: (e?: React.MouseEvent) => void;
   onRemove: (e?: React.MouseEvent) => void;
   needsConfiguration?: boolean;

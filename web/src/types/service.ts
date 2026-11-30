@@ -36,7 +36,6 @@ export interface Service {
   apiKey?: string;
   lastChecked?: Date;
   responseTime?: number;
-  healthEndpoint?: string;
   message?: string;
   updateAvailable?: boolean;
   version?: string;

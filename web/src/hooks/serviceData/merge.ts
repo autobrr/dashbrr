@@ -136,7 +136,6 @@ const buildServiceFromConfig = (
     accessUrl: config.accessUrl,
     apiKey: config.apiKey,
     displayName: config.displayName,
-    healthEndpoint: template?.healthEndpoint,
     message: hasRequiredConfig ? undefined : "Service not configured",
     stats: {},
     details: {},
@@ -277,7 +276,6 @@ export const hydrateServicesFromConfigurations = (
         accessUrl: base.accessUrl,
         apiKey: base.apiKey,
         displayName: base.displayName,
-        healthEndpoint: base.healthEndpoint,
       }
       : base;
 

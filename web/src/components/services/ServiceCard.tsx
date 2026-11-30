@@ -172,7 +172,6 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
                 accessUrl={currentConfig?.accessUrl || service.accessUrl}
                 version={service.version}
                 updateAvailable={service.updateAvailable}
-                healthEndpoint={service.healthEndpoint}
                 onConfigure={(e?: React.MouseEvent) => {
                   e?.stopPropagation();
                   setShowConfig(true);
