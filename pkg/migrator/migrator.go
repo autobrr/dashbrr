@@ -327,55 +327,6 @@ func (m *Migrator) migrateInitialSchema(migration *Migration) error {
 	return err
 }
 
-func (m *Migrator) migrateInitialSchemaOpt() error {
-	if m.initialSchema == "" && m.initialSchemaFile != "" {
-		data, err := m.readFile(m.initialSchemaFile)
-		if err != nil {
-			return errors.Wrapf(err, "could not read initial schema: %q", m.initialSchemaFile)
-		}
-
-		m.initialSchema = string(data)
-	}
-
-	tx, err := m.db.Begin()
-	if err != nil {
-		return errors.Wrap(err, "error could not begin transaction")
-	}
-
-	defer func() {
-		if err != nil {
-			if errRb := tx.Rollback(); errRb != nil {
-				//err = fmt.Errorf("error rolling back: %s\n%s", errRb, err)
-				err = errors.Wrapf(errRb, "error rolling back: %q", err)
-			}
-			return
-		}
-		err = tx.Commit()
-	}()
-
-	m.logger.Printf("applying base schema migration...")
-
-	if _, err = tx.Exec(m.initialSchema); err != nil {
-		return errors.Wrap(err, "error applying base schema migration")
-	}
-
-	if err = m.updateSchemaVersion(tx, 0, "initial schema"); err != nil {
-		return errors.Wrapf(err, "error updating migration versions: %s", "initial schema")
-	}
-
-	//if len(m.migrations) > 0 {
-	//	lastMigration := m.migrations[len(m.migrations)-1]
-	//
-	//	if err = m.updateVersion(tx, len(m.migrations), lastMigration.Name); err != nil {
-	//		return errors.Wrapf(err, "error updating migration versions: %s", lastMigration.Name)
-	//	}
-	//}
-
-	m.logger.Printf("applied base schema migration")
-
-	return err
-}
-
 func (m *Migrator) migrate(migrationNumber int, migration *Migration) error {
 	if migration.Name == "" {
 		return errors.New("migration must have a name")
