@@ -5,7 +5,6 @@ package jellyfin
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -106,26 +105,7 @@ func (s *JellyfinService) getJSON(ctx context.Context, op, baseURL, apiKey, path
 		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
 	}
 
-	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, s.getHeaders(apiKey), nil)
-	if err != nil {
-		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return &core.ServiceError{Service: s.Type, Op: op, HTTPCode: resp.StatusCode}
-	}
-
-	body, err := s.ReadBody(resp)
-	if err != nil {
-		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
-	}
-
-	if err := json.Unmarshal(body, out); err != nil {
-		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
-	}
-
-	return nil
+	return s.GetJSON(ctx, s.Type, op, endpoint, s.getHeaders(apiKey), out)
 }
 
 func (s *JellyfinService) GetSystemInfo(ctx context.Context, baseURL, apiKey string) (types.JellyfinSystemInfo, error) {

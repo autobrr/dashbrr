@@ -6,6 +6,7 @@ package core
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -236,6 +237,29 @@ func failsWithStatus(statusCode int, contentType string) bool {
 }
 
 // ReadBody reads and returns the response body
+func (s *ServiceCore) GetJSON(ctx context.Context, service, op, endpoint string, headers map[string]string, out any) error {
+	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, headers, nil)
+	if err != nil {
+		return &ServiceError{Service: service, Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return &ServiceError{Service: service, Op: op, HTTPCode: resp.StatusCode}
+	}
+
+	body, err := s.ReadBody(resp)
+	if err != nil {
+		return &ServiceError{Service: service, Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
+	}
+
+	if err := json.Unmarshal(body, out); err != nil {
+		return &ServiceError{Service: service, Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+	}
+
+	return nil
+}
+
 func (s *ServiceCore) ReadBody(resp *http.Response) ([]byte, error) {
 	if resp == nil {
 		return nil, ErrNilResponse

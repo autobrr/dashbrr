@@ -5,7 +5,6 @@ package sabnzbd
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -76,26 +75,7 @@ func (s *SabnzbdService) getJSON(
 		return &core.ServiceError{Service: "sabnzbd", Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
 	}
 
-	resp, err := s.DoRequest(ctx, http.MethodGet, requestURL, nil, nil)
-	if err != nil {
-		return &core.ServiceError{Service: "sabnzbd", Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return &core.ServiceError{Service: "sabnzbd", Op: op, HTTPCode: resp.StatusCode}
-	}
-
-	body, err := s.ReadBody(resp)
-	if err != nil {
-		return &core.ServiceError{Service: "sabnzbd", Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
-	}
-
-	if err := json.Unmarshal(body, out); err != nil {
-		return &core.ServiceError{Service: "sabnzbd", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
-	}
-
-	return nil
+	return s.GetJSON(ctx, "sabnzbd", op, requestURL, nil, out)
 }
 
 func (s *SabnzbdService) GetVersion(ctx context.Context, baseURL, apiKey string) (string, error) {

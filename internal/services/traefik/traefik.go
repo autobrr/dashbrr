@@ -7,7 +7,6 @@ import (
 	"bufio"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -110,26 +109,7 @@ func (s *TraefikService) getJSON(
 		headers["Authorization"] = authHeader
 	}
 
-	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, headers, nil)
-	if err != nil {
-		return &core.ServiceError{Service: "traefik", Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return &core.ServiceError{Service: "traefik", Op: op, HTTPCode: resp.StatusCode}
-	}
-
-	body, err := s.ReadBody(resp)
-	if err != nil {
-		return &core.ServiceError{Service: "traefik", Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
-	}
-
-	if err := json.Unmarshal(body, out); err != nil {
-		return &core.ServiceError{Service: "traefik", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
-	}
-
-	return nil
+	return s.GetJSON(ctx, "traefik", op, endpoint, headers, out)
 }
 
 func (s *TraefikService) GetVersion(ctx context.Context, baseURL, apiKey string) (string, error) {

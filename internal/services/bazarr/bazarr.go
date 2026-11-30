@@ -5,7 +5,6 @@ package bazarr
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -55,26 +54,7 @@ func (s *BazarrService) getJSON(ctx context.Context, op, baseURL, path, apiKey s
 		return &core.ServiceError{Service: "bazarr", Op: op, Err: err}
 	}
 
-	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, s.headers(apiKey), nil)
-	if err != nil {
-		return &core.ServiceError{Service: "bazarr", Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return &core.ServiceError{Service: "bazarr", Op: op, HTTPCode: resp.StatusCode}
-	}
-
-	body, err := s.ReadBody(resp)
-	if err != nil {
-		return &core.ServiceError{Service: "bazarr", Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
-	}
-
-	if err := json.Unmarshal(body, out); err != nil {
-		return &core.ServiceError{Service: "bazarr", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
-	}
-
-	return nil
+	return s.GetJSON(ctx, "bazarr", op, endpoint, s.headers(apiKey), out)
 }
 
 func (s *BazarrService) GetHealthEndpoint(baseURL string) (string, error) {
