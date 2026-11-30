@@ -34,7 +34,6 @@ func NewAutobrrService() models.ServiceHealthChecker {
 	service := &AutobrrService{}
 	service.Type = "autobrr"
 	service.DisplayName = "Autobrr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

@@ -19,7 +19,6 @@ func NewLidarrService() models.ServiceHealthChecker {
 	service := &LidarrService{}
 	service.Type = "lidarr"
 	service.DisplayName = "Lidarr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

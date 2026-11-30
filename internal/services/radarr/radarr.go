@@ -19,7 +19,6 @@ func NewRadarrService() models.ServiceHealthChecker {
 	service := &RadarrService{}
 	service.Type = "radarr"
 	service.DisplayName = "Radarr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

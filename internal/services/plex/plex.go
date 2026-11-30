@@ -27,7 +27,6 @@ func NewPlexService() models.ServiceHealthChecker {
 		Type:        "plex",
 		DisplayName: "Plex",
 	}
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

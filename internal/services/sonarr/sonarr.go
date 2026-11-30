@@ -19,7 +19,6 @@ func NewSonarrService() models.ServiceHealthChecker {
 	service := &SonarrService{}
 	service.Type = "sonarr"
 	service.DisplayName = "Sonarr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

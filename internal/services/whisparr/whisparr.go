@@ -20,7 +20,6 @@ func NewWhisparrService() models.ServiceHealthChecker {
 	service := &WhisparrService{}
 	service.Type = "whisparr"
 	service.DisplayName = "Whisparr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

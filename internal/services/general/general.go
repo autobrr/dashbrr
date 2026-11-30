@@ -20,7 +20,6 @@ func NewGeneralService() models.ServiceHealthChecker {
 	service := &GeneralService{}
 	service.Type = "general"
 	service.DisplayName = "" // Allow display name to be set via configuration
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

@@ -49,7 +49,6 @@ func NewTraefikService() models.ServiceHealthChecker {
 	service := &TraefikService{}
 	service.Type = "traefik"
 	service.DisplayName = "Traefik"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

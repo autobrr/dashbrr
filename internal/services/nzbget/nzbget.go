@@ -55,7 +55,6 @@ func NewNzbgetService() models.ServiceHealthChecker {
 	service := &NzbgetService{}
 	service.Type = "nzbget"
 	service.DisplayName = "NZBGet"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

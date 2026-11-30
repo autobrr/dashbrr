@@ -31,7 +31,6 @@ func NewProwlarrService() models.ServiceHealthChecker {
 	service := &ProwlarrService{}
 	service.Type = "prowlarr"
 	service.DisplayName = "Prowlarr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

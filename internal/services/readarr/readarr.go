@@ -19,7 +19,6 @@ func NewReadarrService() models.ServiceHealthChecker {
 	service := &ReadarrService{}
 	service.Type = "readarr"
 	service.DisplayName = "Readarr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

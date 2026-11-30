@@ -33,7 +33,6 @@ func NewBazarrService() models.ServiceHealthChecker {
 	service := &BazarrService{}
 	service.Type = "bazarr"
 	service.DisplayName = "Bazarr"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

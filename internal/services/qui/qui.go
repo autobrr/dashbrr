@@ -48,7 +48,6 @@ func NewQuiService() models.ServiceHealthChecker {
 	service := &QuiService{}
 	service.Type = "qui"
 	service.DisplayName = "Qui"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

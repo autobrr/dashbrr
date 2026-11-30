@@ -35,7 +35,6 @@ func NewSabnzbdService() models.ServiceHealthChecker {
 	service := &SabnzbdService{}
 	service.Type = "sabnzbd"
 	service.DisplayName = "SABnzbd"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

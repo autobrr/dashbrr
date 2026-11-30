@@ -91,7 +91,6 @@ func NewNetBirdService() models.ServiceHealthChecker {
 	service := &Service{}
 	service.Type = "netbird"
 	service.DisplayName = "NetBird"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

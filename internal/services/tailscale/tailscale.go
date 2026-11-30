@@ -56,7 +56,6 @@ func NewTailscaleService() models.ServiceHealthChecker {
 	service := &TailscaleService{}
 	service.Type = "tailscale"
 	service.DisplayName = "Tailscale"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

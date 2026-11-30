@@ -35,7 +35,6 @@ func NewUptimeKumaService() models.ServiceHealthChecker {
 	service := &UptimeKumaService{}
 	service.Type = "uptimekuma"
 	service.DisplayName = "Uptime Kuma"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

@@ -47,7 +47,6 @@ func NewJellyfinService() models.ServiceHealthChecker {
 		},
 		sessionQuery: url.Values{"ActiveWithinSeconds": {"300"}},
 	}
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -63,7 +62,6 @@ func NewEmbyService() models.ServiceHealthChecker {
 		},
 		pathPrefix: "/emby",
 	}
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

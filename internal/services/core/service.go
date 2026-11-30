@@ -20,7 +20,6 @@ import (
 	"github.com/rs/zerolog/log"
 
 	"github.com/autobrr/dashbrr/internal/buildinfo"
-	"github.com/autobrr/dashbrr/internal/database"
 	"github.com/autobrr/dashbrr/internal/models"
 	"github.com/autobrr/dashbrr/internal/services/cache"
 )
@@ -63,12 +62,6 @@ type ServiceCore struct {
 	DisplayName string
 	Timeout     time.Duration // Added configurable timeout
 	cache       cache.Store
-	db          *database.DB
-}
-
-// SetDB sets the database instance for the service
-func (s *ServiceCore) SetDB(db *database.DB) {
-	s.db = db
 }
 
 // SetTimeout sets a custom timeout for the service
