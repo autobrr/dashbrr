@@ -20,9 +20,6 @@ func NewWhisparrService() models.ServiceHealthChecker {
 	service := &WhisparrService{}
 	service.Type = "whisparr"
 	service.DisplayName = "Whisparr"
-	service.Description = "Monitor and manage your Whisparr instance"
-	service.DefaultURL = "http://localhost:6969"
-	service.HealthEndpoint = "/api/v3/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

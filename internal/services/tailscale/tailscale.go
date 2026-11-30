@@ -56,9 +56,6 @@ func NewTailscaleService() models.ServiceHealthChecker {
 	service := &TailscaleService{}
 	service.Type = "tailscale"
 	service.DisplayName = "Tailscale"
-	service.Description = "Manage and monitor your Tailscale network"
-	service.DefaultURL = "https://api.tailscale.com"
-	service.HealthEndpoint = "/api/v2/tailnet/-/devices"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

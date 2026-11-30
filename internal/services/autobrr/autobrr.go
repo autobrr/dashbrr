@@ -34,9 +34,6 @@ func NewAutobrrService() models.ServiceHealthChecker {
 	service := &AutobrrService{}
 	service.Type = "autobrr"
 	service.DisplayName = "Autobrr"
-	service.Description = "Monitor and manage your Autobrr instance"
-	service.DefaultURL = "http://localhost:7474"
-	service.HealthEndpoint = "/api/healthz/liveness"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

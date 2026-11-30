@@ -39,11 +39,8 @@ type JellyfinService struct {
 
 func NewJellyfinService() models.ServiceHealthChecker {
 	service := &JellyfinService{
-		Type:           "jellyfin",
-		DisplayName:    "Jellyfin",
-		Description:    "Monitor and manage your Jellyfin server",
-		DefaultURL:     "http://localhost:8096",
-		HealthEndpoint: "/System/Info",
+		Type:        "jellyfin",
+		DisplayName: "Jellyfin",
 		// Jellyfin 12 disables the legacy token headers, X-Emby-Token included.
 		authHeader: func(apiKey string) (string, string) {
 			return "Authorization", fmt.Sprintf("MediaBrowser Token=%q", apiKey)
@@ -59,11 +56,8 @@ func NewJellyfinService() models.ServiceHealthChecker {
 // See docs/research/emby-api.md.
 func NewEmbyService() models.ServiceHealthChecker {
 	service := &JellyfinService{
-		Type:           "emby",
-		DisplayName:    "Emby",
-		Description:    "Monitor and manage your Emby server",
-		DefaultURL:     "http://localhost:8096",
-		HealthEndpoint: "/emby/System/Info",
+		Type:        "emby",
+		DisplayName: "Emby",
 		authHeader: func(apiKey string) (string, string) {
 			return "X-Emby-Token", apiKey
 		},

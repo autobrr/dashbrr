@@ -33,9 +33,6 @@ func NewBazarrService() models.ServiceHealthChecker {
 	service := &BazarrService{}
 	service.Type = "bazarr"
 	service.DisplayName = "Bazarr"
-	service.Description = "Monitor and manage your Bazarr instance"
-	service.DefaultURL = "http://localhost:6767"
-	service.HealthEndpoint = "/api/system/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

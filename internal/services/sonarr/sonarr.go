@@ -19,9 +19,6 @@ func NewSonarrService() models.ServiceHealthChecker {
 	service := &SonarrService{}
 	service.Type = "sonarr"
 	service.DisplayName = "Sonarr"
-	service.Description = "Monitor and manage your Sonarr instance"
-	service.DefaultURL = "http://localhost:8989"
-	service.HealthEndpoint = "/api/v3/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

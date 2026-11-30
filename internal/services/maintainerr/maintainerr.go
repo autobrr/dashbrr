@@ -50,9 +50,6 @@ func NewMaintainerrService() models.ServiceHealthChecker {
 	service := &MaintainerrService{}
 	service.Type = "maintainerr"
 	service.DisplayName = "Maintainerr"
-	service.Description = "Monitor and manage your Maintainerr instance"
-	service.DefaultURL = "http://localhost:6246"
-	service.HealthEndpoint = "/api/app/status"
 	service.SetTimeout(core.DefaultLongTimeout)
 	return service
 }

@@ -35,9 +35,6 @@ func NewSabnzbdService() models.ServiceHealthChecker {
 	service := &SabnzbdService{}
 	service.Type = "sabnzbd"
 	service.DisplayName = "SABnzbd"
-	service.Description = "Monitor and manage your SABnzbd instance"
-	service.DefaultURL = "http://localhost:8080"
-	service.HealthEndpoint = "/api"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

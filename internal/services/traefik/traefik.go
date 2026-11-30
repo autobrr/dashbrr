@@ -49,9 +49,6 @@ func NewTraefikService() models.ServiceHealthChecker {
 	service := &TraefikService{}
 	service.Type = "traefik"
 	service.DisplayName = "Traefik"
-	service.Description = "Monitor Traefik routers and runtime health"
-	service.DefaultURL = "http://localhost:8080"
-	service.HealthEndpoint = traefikVersionPath
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

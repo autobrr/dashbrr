@@ -48,9 +48,6 @@ func NewQuiService() models.ServiceHealthChecker {
 	service := &QuiService{}
 	service.Type = "qui"
 	service.DisplayName = "Qui"
-	service.Description = "Monitor qui and connected qBittorrent instances"
-	service.DefaultURL = "http://localhost:7476"
-	service.HealthEndpoint = "/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

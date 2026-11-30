@@ -19,9 +19,6 @@ func NewReadarrService() models.ServiceHealthChecker {
 	service := &ReadarrService{}
 	service.Type = "readarr"
 	service.DisplayName = "Readarr"
-	service.Description = "Monitor and manage your Readarr instance"
-	service.DefaultURL = "http://localhost:8787"
-	service.HealthEndpoint = "/api/v1/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

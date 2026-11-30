@@ -35,9 +35,6 @@ func NewUptimeKumaService() models.ServiceHealthChecker {
 	service := &UptimeKumaService{}
 	service.Type = "uptimekuma"
 	service.DisplayName = "Uptime Kuma"
-	service.Description = "Monitor monitor health and incidents from Uptime Kuma"
-	service.DefaultURL = "http://localhost:3001"
-	service.HealthEndpoint = uptimeKumaMetricsPath
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

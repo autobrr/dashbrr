@@ -55,9 +55,6 @@ func NewNzbgetService() models.ServiceHealthChecker {
 	service := &NzbgetService{}
 	service.Type = "nzbget"
 	service.DisplayName = "NZBGet"
-	service.Description = "Monitor and manage your NZBGet instance"
-	service.DefaultURL = "http://localhost:6789"
-	service.HealthEndpoint = "/jsonrpc"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

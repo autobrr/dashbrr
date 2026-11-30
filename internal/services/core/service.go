@@ -59,15 +59,11 @@ func (r *cancelOnCloseReadCloser) Close() error {
 }
 
 type ServiceCore struct {
-	Type           string
-	DisplayName    string
-	Description    string
-	DefaultURL     string
-	ApiKey         string
-	HealthEndpoint string
-	Timeout        time.Duration // Added configurable timeout
-	cache          cache.Store
-	db             *database.DB
+	Type        string
+	DisplayName string
+	Timeout     time.Duration // Added configurable timeout
+	cache       cache.Store
+	db          *database.DB
 }
 
 // SetDB sets the database instance for the service

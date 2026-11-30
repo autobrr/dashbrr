@@ -22,12 +22,6 @@ func TestNewWhisparrServiceDefaults(t *testing.T) {
 	if got, want := service.DisplayName, "Whisparr"; got != want {
 		t.Errorf("DisplayName = %q, want %q", got, want)
 	}
-	if got, want := service.DefaultURL, "http://localhost:6969"; got != want {
-		t.Errorf("DefaultURL = %q, want %q", got, want)
-	}
-	if got, want := service.HealthEndpoint, "/api/v3/health"; got != want {
-		t.Errorf("HealthEndpoint = %q, want %q", got, want)
-	}
 }
 
 func TestGetHealthEndpoint(t *testing.T) {

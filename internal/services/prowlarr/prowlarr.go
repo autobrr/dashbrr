@@ -31,9 +31,6 @@ func NewProwlarrService() models.ServiceHealthChecker {
 	service := &ProwlarrService{}
 	service.Type = "prowlarr"
 	service.DisplayName = "Prowlarr"
-	service.Description = "Monitor and manage your Prowlarr instance"
-	service.DefaultURL = "http://localhost:9696"
-	service.HealthEndpoint = "/api/v1/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

@@ -19,9 +19,6 @@ func NewRadarrService() models.ServiceHealthChecker {
 	service := &RadarrService{}
 	service.Type = "radarr"
 	service.DisplayName = "Radarr"
-	service.Description = "Monitor and manage your Radarr instance"
-	service.DefaultURL = "http://localhost:7878"
-	service.HealthEndpoint = "/api/v3/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }

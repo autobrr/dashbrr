@@ -19,9 +19,6 @@ func NewLidarrService() models.ServiceHealthChecker {
 	service := &LidarrService{}
 	service.Type = "lidarr"
 	service.DisplayName = "Lidarr"
-	service.Description = "Monitor and manage your Lidarr instance"
-	service.DefaultURL = "http://localhost:8686"
-	service.HealthEndpoint = "/api/v1/health"
 	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
