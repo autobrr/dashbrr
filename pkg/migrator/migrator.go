@@ -4,7 +4,6 @@
 package migrator
 
 import (
-	"context"
 	"database/sql"
 	"embed"
 	"fmt"
@@ -24,32 +23,10 @@ type Migrator struct {
 	logger    Logger
 	embedFS   *embed.FS
 
-	initialSchemaFile string
-	initialSchema     string
-
-	migrations      []*Migration
-	migrationLookup map[int]*Migration
+	migrations []*Migration
 }
 
 type Option func(migrate *Migrator)
-
-func WithTableName(table string) Option {
-	return func(migrate *Migrator) {
-		migrate.tableName = table
-	}
-}
-
-func WithSchemaString(schema string) Option {
-	return func(migrate *Migrator) {
-		migrate.initialSchema = schema
-	}
-}
-
-func WithSchemaFile(file string) Option {
-	return func(migrate *Migrator) {
-		migrate.initialSchemaFile = file
-	}
-}
 
 func WithEmbedFS(embedFS embed.FS) Option {
 	return func(migrate *Migrator) {
@@ -62,14 +39,6 @@ type Logger interface {
 	Printf(string, ...any)
 }
 
-// LoggerFunc adapts Logger and any third party logger
-type LoggerFunc func(string, ...any)
-
-// Printf implements Logger interface
-func (f LoggerFunc) Printf(msg string, args ...any) {
-	f(msg, args...)
-}
-
 func WithLogger(logger Logger) Option {
 	return func(migrate *Migrator) {
 		migrate.logger = logger
@@ -78,13 +47,10 @@ func WithLogger(logger Logger) Option {
 
 func NewMigrate(db *sql.DB, opts ...Option) *Migrator {
 	m := &Migrator{
-		db:                db,
-		tableName:         DefaultTableName,
-		logger:            log.New(io.Discard, "migrator: ", 0),
-		initialSchema:     "",
-		initialSchemaFile: "",
-		migrations:        make([]*Migration, 0),
-		migrationLookup:   map[int]*Migration{},
+		db:         db,
+		tableName:  DefaultTableName,
+		logger:     log.New(io.Discard, "migrator: ", 0),
+		migrations: make([]*Migration, 0),
 	}
 
 	for _, opt := range opts {
@@ -95,51 +61,18 @@ func NewMigrate(db *sql.DB, opts ...Option) *Migrator {
 }
 
 type Migration struct {
-	id int
-
 	Name  string
 	File  string
 	Run   func(db *sql.DB) error
 	RunTx func(db *sql.Tx) error
-
-	db *sql.DB
 }
 
 func (m *Migration) String() string {
 	return m.Name
 }
 
-func (m *Migration) Id() int {
-	return m.id
-}
-
-func (m *Migrator) TableDrop(table string) error {
-	if _, err := m.db.Exec(fmt.Sprintf(`DROP TABLE "%s"`, table)); err != nil {
-		return err
-	}
-
-	return nil
-}
-
 func (m *Migrator) Add(mi ...*Migration) {
-	for _, migration := range mi {
-		migration.db = m.db
-
-		m.migrations = append(m.migrations, migration)
-		m.migrationLookup[migration.id] = migration
-	}
-}
-
-func (m *Migrator) Exec(query string, args ...string) error {
-	if _, err := m.db.Exec(query, args); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (m *Migrator) BeginTx() (*sql.Tx, error) {
-	return m.db.BeginTx(context.Background(), nil)
+	m.migrations = append(m.migrations, mi...)
 }
 
 func (m *Migrator) CountApplied() (int, error) {
@@ -154,15 +87,6 @@ func (m *Migrator) CountApplied() (int, error) {
 	}
 
 	return count, nil
-}
-
-func (m *Migrator) Pending() ([]*Migration, error) {
-	count, err := m.CountApplied()
-	if err != nil {
-		return nil, err
-	}
-
-	return m.migrations[count:len(m.migrations)], nil
 }
 
 func (m *Migrator) Migrate() error {
