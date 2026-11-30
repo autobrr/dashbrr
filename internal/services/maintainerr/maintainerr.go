@@ -17,31 +17,10 @@ import (
 	"github.com/autobrr/dashbrr/internal/services/core"
 )
 
-// Custom error types for better error handling
-type ErrMaintainerr struct {
-	Op       string // Operation that failed
-	Err      error  // Underlying error
-	HttpCode int    // HTTP status code if applicable
-}
-
 var (
 	ErrURLRequired    = errors.New("URL is required")
 	ErrAPIKeyRequired = errors.New("API key is required")
 )
-
-func (e *ErrMaintainerr) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("maintainerr %s: server returned %s (%d)", e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("maintainerr %s: %v", e.Op, e.Err)
-	}
-	return fmt.Sprintf("maintainerr %s", e.Op)
-}
-
-func (e *ErrMaintainerr) Unwrap() error {
-	return e.Err
-}
 
 type MaintainerrService struct {
 	core.ServiceCore
@@ -90,22 +69,22 @@ func (s *MaintainerrService) getVersion(ctx context.Context, url string) (string
 
 	healthEndpoint, err := s.GetHealthEndpoint(url)
 	if err != nil {
-		return "", &ErrMaintainerr{Op: "get_version", Err: err}
+		return "", &core.ServiceError{Service: "maintainerr", Op: "get_version", Err: err}
 	}
 
 	resp, err := s.DoRequest(ctx, http.MethodGet, healthEndpoint, nil, nil)
 	if err != nil {
-		return "", &ErrMaintainerr{Op: "get_version", Err: fmt.Errorf("failed to make request: %w", err)}
+		return "", &core.ServiceError{Service: "maintainerr", Op: "get_version", Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 
 	body, err := s.ReadBody(resp)
 	if err != nil {
-		return "", &ErrMaintainerr{Op: "get_version", Err: fmt.Errorf("failed to read response: %w", err)}
+		return "", &core.ServiceError{Service: "maintainerr", Op: "get_version", Err: fmt.Errorf("failed to read response: %w", err)}
 	}
 
 	var statusResponse StatusResponse
 	if err := json.Unmarshal(body, &statusResponse); err != nil {
-		return "", &ErrMaintainerr{Op: "get_version", Err: fmt.Errorf("failed to parse response: %w", err)}
+		return "", &core.ServiceError{Service: "maintainerr", Op: "get_version", Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 
 	// Cache version for 1 hour
@@ -205,39 +184,39 @@ func (s *MaintainerrService) CheckHealth(ctx context.Context, url, apiKey string
 
 func (s *MaintainerrService) GetCollections(ctx context.Context, url, apiKey string) ([]Collection, error) {
 	if url == "" {
-		return nil, &ErrMaintainerr{Op: "get_collections", Err: ErrURLRequired}
+		return nil, &core.ServiceError{Service: "maintainerr", Op: "get_collections", Err: ErrURLRequired}
 	}
 
 	if apiKey == "" {
-		return nil, &ErrMaintainerr{Op: "get_collections", Err: ErrAPIKeyRequired}
+		return nil, &core.ServiceError{Service: "maintainerr", Op: "get_collections", Err: ErrAPIKeyRequired}
 	}
 
 	endpoint, err := core.RequestURL(url, "/api/collections")
 	if err != nil {
-		return nil, &ErrMaintainerr{Op: "get_collections", Err: err}
+		return nil, &core.ServiceError{Service: "maintainerr", Op: "get_collections", Err: err}
 	}
 
 	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, nil, nil)
 	if err != nil {
-		return nil, &ErrMaintainerr{Op: "get_collections", Err: fmt.Errorf("failed to connect: %w", err)}
+		return nil, &core.ServiceError{Service: "maintainerr", Op: "get_collections", Err: fmt.Errorf("failed to connect: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, &ErrMaintainerr{
+		return nil, &core.ServiceError{Service: "maintainerr",
 			Op:       "get_collections",
-			HttpCode: resp.StatusCode,
+			HTTPCode: resp.StatusCode,
 		}
 	}
 
 	body, err := s.ReadBody(resp)
 	if err != nil {
-		return nil, &ErrMaintainerr{Op: "get_collections", Err: fmt.Errorf("failed to read response: %w", err)}
+		return nil, &core.ServiceError{Service: "maintainerr", Op: "get_collections", Err: fmt.Errorf("failed to read response: %w", err)}
 	}
 
 	var collections []Collection
 	if err := json.Unmarshal(body, &collections); err != nil {
-		return nil, &ErrMaintainerr{Op: "get_collections", Err: fmt.Errorf("failed to parse response: %w", err)}
+		return nil, &core.ServiceError{Service: "maintainerr", Op: "get_collections", Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 
 	activeCollections := make([]Collection, 0)

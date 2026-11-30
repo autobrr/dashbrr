@@ -25,26 +25,6 @@ const (
 	bazarrSystemStatusTimeout = 3 * time.Second
 )
 
-type ErrBazarr struct {
-	Op       string
-	Err      error
-	HttpCode int
-}
-
-func (e *ErrBazarr) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("bazarr %s: server returned %s (%d)", e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("bazarr %s: %v", e.Op, e.Err)
-	}
-	return fmt.Sprintf("bazarr %s", e.Op)
-}
-
-func (e *ErrBazarr) Unwrap() error {
-	return e.Err
-}
-
 type BazarrService struct {
 	core.ServiceCore
 }
@@ -68,34 +48,34 @@ func (s *BazarrService) headers(apiKey string) map[string]string {
 
 func (s *BazarrService) getJSON(ctx context.Context, op, baseURL, path, apiKey string, out any) error {
 	if strings.TrimSpace(baseURL) == "" {
-		return &ErrBazarr{Op: op, Err: errors.New("URL is required")}
+		return &core.ServiceError{Service: "bazarr", Op: op, Err: errors.New("URL is required")}
 	}
 	if strings.TrimSpace(apiKey) == "" {
-		return &ErrBazarr{Op: op, Err: errors.New("API key is required")}
+		return &core.ServiceError{Service: "bazarr", Op: op, Err: errors.New("API key is required")}
 	}
 
 	endpoint, err := core.RequestURL(baseURL, path)
 	if err != nil {
-		return &ErrBazarr{Op: op, Err: err}
+		return &core.ServiceError{Service: "bazarr", Op: op, Err: err}
 	}
 
 	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, s.headers(apiKey), nil)
 	if err != nil {
-		return &ErrBazarr{Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
+		return &core.ServiceError{Service: "bazarr", Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return &ErrBazarr{Op: op, HttpCode: resp.StatusCode}
+		return &core.ServiceError{Service: "bazarr", Op: op, HTTPCode: resp.StatusCode}
 	}
 
 	body, err := s.ReadBody(resp)
 	if err != nil {
-		return &ErrBazarr{Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
+		return &core.ServiceError{Service: "bazarr", Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
 	}
 
 	if err := json.Unmarshal(body, out); err != nil {
-		return &ErrBazarr{Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+		return &core.ServiceError{Service: "bazarr", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 
 	return nil
@@ -125,7 +105,7 @@ func (s *BazarrService) GetSystemStatus(ctx context.Context, baseURL, apiKey str
 
 	version := strings.TrimSpace(status.BazarrVersion)
 	if version == "" {
-		return "", &ErrBazarr{Op: "get_system_status", Err: errors.New("version was empty")}
+		return "", &core.ServiceError{Service: "bazarr", Op: "get_system_status", Err: errors.New("version was empty")}
 	}
 
 	if err := s.CacheVersion(ctx, baseURL, version, bazarrVersionCacheTTL); err != nil {

@@ -30,26 +30,6 @@ const (
 	nzbgetQueueLimit      = 10
 )
 
-type ErrNzbget struct {
-	Op       string
-	Err      error
-	HttpCode int
-}
-
-func (e *ErrNzbget) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("nzbget %s: server returned %s (%d)", e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("nzbget %s: %v", e.Op, e.Err)
-	}
-	return fmt.Sprintf("nzbget %s", e.Op)
-}
-
-func (e *ErrNzbget) Unwrap() error {
-	return e.Err
-}
-
 type rpcError struct {
 	Code    int    `json:"code"`
 	Name    string `json:"name"`
@@ -98,7 +78,7 @@ func (s *NzbgetService) GetVersion(ctx context.Context, baseURL, apiKey string) 
 
 	version = strings.TrimSpace(version)
 	if version == "" {
-		return "", &ErrNzbget{Op: "version", Err: errors.New("version was empty")}
+		return "", &core.ServiceError{Service: "nzbget", Op: "version", Err: errors.New("version was empty")}
 	}
 
 	if err := s.CacheVersion(ctx, baseURL, version, nzbgetVersionCacheTTL); err != nil {
@@ -307,74 +287,74 @@ func (s *NzbgetService) callRPC(
 		Params:  params,
 	})
 	if err != nil {
-		return &ErrNzbget{Op: op, Err: fmt.Errorf("failed to encode request: %w", err)}
+		return &core.ServiceError{Service: "nzbget", Op: op, Err: fmt.Errorf("failed to encode request: %w", err)}
 	}
 
 	resp, err := s.DoRequest(ctx, http.MethodPost, requestURL, headers, payload)
 	if err != nil {
-		return &ErrNzbget{Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
+		return &core.ServiceError{Service: "nzbget", Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return &ErrNzbget{Op: op, HttpCode: resp.StatusCode}
+		return &core.ServiceError{Service: "nzbget", Op: op, HTTPCode: resp.StatusCode}
 	}
 
 	body, err := s.ReadBody(resp)
 	if err != nil {
-		return &ErrNzbget{Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
+		return &core.ServiceError{Service: "nzbget", Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
 	}
 
 	switch target := out.(type) {
 	case *string:
 		var parsed rpcResponse[string]
 		if err := json.Unmarshal(body, &parsed); err != nil {
-			return &ErrNzbget{Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
 		}
 		if parsed.Error != nil {
-			return &ErrNzbget{Op: op, Err: rpcErrorString(parsed.Error)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: rpcErrorString(parsed.Error)}
 		}
 		*target = parsed.Result
 		return nil
 	case *types.NzbgetStatus:
 		var parsed rpcResponse[types.NzbgetStatus]
 		if err := json.Unmarshal(body, &parsed); err != nil {
-			return &ErrNzbget{Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
 		}
 		if parsed.Error != nil {
-			return &ErrNzbget{Op: op, Err: rpcErrorString(parsed.Error)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: rpcErrorString(parsed.Error)}
 		}
 		*target = parsed.Result
 		return nil
 	case *[]types.NzbgetQueueItem:
 		var parsed rpcResponse[[]types.NzbgetQueueItem]
 		if err := json.Unmarshal(body, &parsed); err != nil {
-			return &ErrNzbget{Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
 		}
 		if parsed.Error != nil {
-			return &ErrNzbget{Op: op, Err: rpcErrorString(parsed.Error)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: rpcErrorString(parsed.Error)}
 		}
 		*target = parsed.Result
 		return nil
 	case *[]types.NzbgetHistoryItem:
 		var parsed rpcResponse[[]types.NzbgetHistoryItem]
 		if err := json.Unmarshal(body, &parsed); err != nil {
-			return &ErrNzbget{Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
 		}
 		if parsed.Error != nil {
-			return &ErrNzbget{Op: op, Err: rpcErrorString(parsed.Error)}
+			return &core.ServiceError{Service: "nzbget", Op: op, Err: rpcErrorString(parsed.Error)}
 		}
 		*target = parsed.Result
 		return nil
 	default:
-		return &ErrNzbget{Op: op, Err: errors.New("unsupported response target")}
+		return &core.ServiceError{Service: "nzbget", Op: op, Err: errors.New("unsupported response target")}
 	}
 }
 
 func (s *NzbgetService) rpcEndpointAndHeaders(op string, rawURL string, apiKey string) (string, map[string]string, error) {
 	baseURL, username, password, err := parseCredentials(rawURL, apiKey)
 	if err != nil {
-		return "", nil, &ErrNzbget{Op: op, Err: err}
+		return "", nil, &core.ServiceError{Service: "nzbget", Op: op, Err: err}
 	}
 
 	authValue := base64.StdEncoding.EncodeToString([]byte(username + ":" + password))
@@ -386,7 +366,7 @@ func (s *NzbgetService) rpcEndpointAndHeaders(op string, rawURL string, apiKey s
 
 	endpoint, err := core.RequestURL(baseURL, "/jsonrpc")
 	if err != nil {
-		return "", nil, &ErrNzbget{Op: op, Err: err}
+		return "", nil, &core.ServiceError{Service: "nzbget", Op: op, Err: err}
 	}
 
 	return endpoint, headers, nil

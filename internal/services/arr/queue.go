@@ -92,10 +92,10 @@ func (a App) queueURL(baseURL string, query url.Values, elems ...string) (string
 
 func (a App) requireConfig(op, baseURL, apiKey string) error {
 	if baseURL == "" {
-		return &ErrArr{Service: a.Name, Op: op, Err: errors.New("URL is required")}
+		return &core.ServiceError{Service: a.Name, Op: op, Err: errors.New("URL is required")}
 	}
 	if apiKey == "" {
-		return &ErrArr{Service: a.Name, Op: op, Err: errors.New("API key is required")}
+		return &core.ServiceError{Service: a.Name, Op: op, Err: errors.New("API key is required")}
 	}
 	return nil
 }
@@ -108,22 +108,22 @@ func (a App) FetchQueue(ctx context.Context, baseURL, apiKey string) (QueuePage,
 
 	queueURL, err := a.queueURL(baseURL, url.Values{"page": {"1"}, "pageSize": {"10"}})
 	if err != nil {
-		return QueuePage{}, &ErrArr{Service: a.Name, Op: "get_queue", Err: err}
+		return QueuePage{}, &core.ServiceError{Service: a.Name, Op: "get_queue", Err: err}
 	}
 
 	resp, err := MakeArrRequest(ctx, http.MethodGet, queueURL, apiKey, nil)
 	if err != nil {
-		return QueuePage{}, &ErrArr{Service: a.Name, Op: "get_queue", Err: fmt.Errorf("failed to make request: %w", err)}
+		return QueuePage{}, &core.ServiceError{Service: a.Name, Op: "get_queue", Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return QueuePage{}, &ErrArr{Service: a.Name, Op: "get_queue", HttpCode: resp.StatusCode}
+		return QueuePage{}, &core.ServiceError{Service: a.Name, Op: "get_queue", HTTPCode: resp.StatusCode}
 	}
 
 	var page QueuePage
 	if err := json.UnmarshalRead(resp.Body, &page); err != nil {
-		return QueuePage{}, &ErrArr{Service: a.Name, Op: "get_queue", Err: fmt.Errorf("failed to parse response: %w", err)}
+		return QueuePage{}, &core.ServiceError{Service: a.Name, Op: "get_queue", Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 	if page.Records == nil {
 		page.Records = []QueueItem{}
@@ -149,7 +149,7 @@ func (a App) DeleteQueueItem(ctx context.Context, baseURL, apiKey, queueID strin
 	}
 	deleteURL, err := a.queueURL(baseURL, query, url.PathEscape(queueID))
 	if err != nil {
-		return &ErrArr{Service: a.Name, Op: "delete_queue", Err: err}
+		return &core.ServiceError{Service: a.Name, Op: "delete_queue", Err: err}
 	}
 
 	log.Info().
@@ -170,7 +170,7 @@ func (a App) DeleteQueueItem(ctx context.Context, baseURL, apiKey, queueID strin
 			Str("url", core.RedactURL(deleteURL)).
 			Str("queueId", queueID).
 			Msg("Failed to execute delete request")
-		return &ErrArr{Service: a.Name, Op: "delete_queue", Err: fmt.Errorf("failed to execute request: %w", err)}
+		return &core.ServiceError{Service: a.Name, Op: "delete_queue", Err: fmt.Errorf("failed to execute request: %w", err)}
 	}
 	defer resp.Body.Close()
 
@@ -186,9 +186,9 @@ func (a App) DeleteQueueItem(ctx context.Context, baseURL, apiKey, queueID strin
 			Msg("Delete request failed")
 
 		if msg := ExtractMessageField(body); msg != "" {
-			return &ErrArr{Service: a.Name, Op: "delete_queue", Err: errors.New(msg), HttpCode: resp.StatusCode}
+			return &core.ServiceError{Service: a.Name, Op: "delete_queue", Err: errors.New(msg), HTTPCode: resp.StatusCode}
 		}
-		return &ErrArr{Service: a.Name, Op: "delete_queue", HttpCode: resp.StatusCode}
+		return &core.ServiceError{Service: a.Name, Op: "delete_queue", HTTPCode: resp.StatusCode}
 	}
 
 	log.Info().

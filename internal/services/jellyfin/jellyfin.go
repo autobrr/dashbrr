@@ -25,27 +25,6 @@ const (
 	jellyfinVersionCacheTTL = 1 * time.Hour
 )
 
-type ErrJellyfin struct {
-	Service  string
-	Op       string
-	Err      error
-	HttpCode int
-}
-
-func (e *ErrJellyfin) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("%s %s: server returned %s (%d)", e.Service, e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("%s %s: %v", e.Service, e.Op, e.Err)
-	}
-	return fmt.Sprintf("%s %s", e.Service, e.Op)
-}
-
-func (e *ErrJellyfin) Unwrap() error {
-	return e.Err
-}
-
 // JellyfinService is the client for Jellyfin and for Emby. The two servers
 // share the API that dashbrr reads. The fields below hold the differences.
 type JellyfinService struct {
@@ -124,34 +103,34 @@ func (s *JellyfinService) buildURL(baseURL, path string, query url.Values) (stri
 
 func (s *JellyfinService) getJSON(ctx context.Context, op, baseURL, apiKey, path string, query url.Values, out any) error {
 	if strings.TrimSpace(baseURL) == "" {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: errors.New("URL is required")}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: errors.New("URL is required")}
 	}
 	if strings.TrimSpace(apiKey) == "" {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: errors.New("API key is required")}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: errors.New("API key is required")}
 	}
 
 	endpoint, err := s.buildURL(baseURL, path, query)
 	if err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
 	}
 
 	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, s.getHeaders(apiKey), nil)
 	if err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return &ErrJellyfin{Service: s.Type, Op: op, HttpCode: resp.StatusCode}
+		return &core.ServiceError{Service: s.Type, Op: op, HTTPCode: resp.StatusCode}
 	}
 
 	body, err := s.ReadBody(resp)
 	if err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
 	}
 
 	if err := json.Unmarshal(body, out); err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 
 	return nil
@@ -177,7 +156,7 @@ func (s *JellyfinService) GetVersion(ctx context.Context, baseURL, apiKey string
 
 	version := strings.TrimSpace(info.Version)
 	if version == "" {
-		return "", &ErrJellyfin{Service: s.Type, Op: "get_version", Err: errors.New("version was empty")}
+		return "", &core.ServiceError{Service: s.Type, Op: "get_version", Err: errors.New("version was empty")}
 	}
 
 	if err := s.CacheVersion(ctx, baseURL, version, jellyfinVersionCacheTTL); err != nil {

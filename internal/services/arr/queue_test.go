@@ -9,6 +9,8 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+
+	"github.com/autobrr/dashbrr/internal/services/core"
 )
 
 func TestQueue(t *testing.T) {
@@ -175,15 +177,15 @@ func TestFetchQueue_Errors(t *testing.T) {
 			t.Parallel()
 
 			_, err := Radarr.FetchQueue(t.Context(), tt.baseURL, tt.apiKey)
-			arrErr, ok := errors.AsType[*ErrArr](err)
+			arrErr, ok := errors.AsType[*core.ServiceError](err)
 			if !ok {
-				t.Fatalf("expected *ErrArr, got %T (%v)", err, err)
+				t.Fatalf("expected *core.ServiceError, got %T (%v)", err, err)
 			}
 			if arrErr.Service != "radarr" || arrErr.Op != "get_queue" {
 				t.Fatalf("unexpected error fields: %+v", arrErr)
 			}
-			if arrErr.HttpCode != tt.wantCode {
-				t.Fatalf("HttpCode = %d, want %d", arrErr.HttpCode, tt.wantCode)
+			if arrErr.HTTPCode != tt.wantCode {
+				t.Fatalf("HTTPCode = %d, want %d", arrErr.HTTPCode, tt.wantCode)
 			}
 			if tt.wantMsg != "" && (arrErr.Err == nil || arrErr.Err.Error() != tt.wantMsg) {
 				t.Fatalf("Err = %v, want %q", arrErr.Err, tt.wantMsg)
@@ -218,15 +220,15 @@ func TestDeleteQueueItem_Errors(t *testing.T) {
 			t.Parallel()
 
 			err := Whisparr.DeleteQueueItem(t.Context(), tt.baseURL, tt.apiKey, "123", QueueDeleteOptions{})
-			arrErr, ok := errors.AsType[*ErrArr](err)
+			arrErr, ok := errors.AsType[*core.ServiceError](err)
 			if !ok {
-				t.Fatalf("expected *ErrArr, got %T (%v)", err, err)
+				t.Fatalf("expected *core.ServiceError, got %T (%v)", err, err)
 			}
 			if arrErr.Service != "whisparr" || arrErr.Op != "delete_queue" {
 				t.Fatalf("unexpected error fields: %+v", arrErr)
 			}
-			if arrErr.HttpCode != tt.wantCode {
-				t.Fatalf("HttpCode = %d, want %d", arrErr.HttpCode, tt.wantCode)
+			if arrErr.HTTPCode != tt.wantCode {
+				t.Fatalf("HTTPCode = %d, want %d", arrErr.HTTPCode, tt.wantCode)
 			}
 			if arrErr.Err == nil || arrErr.Err.Error() != tt.wantMsg {
 				t.Fatalf("Err = %v, want %q", arrErr.Err, tt.wantMsg)

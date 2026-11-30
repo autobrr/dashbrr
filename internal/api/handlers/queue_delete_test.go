@@ -15,6 +15,7 @@ import (
 
 	"github.com/autobrr/dashbrr/internal/models"
 	"github.com/autobrr/dashbrr/internal/services/arr"
+	"github.com/autobrr/dashbrr/internal/services/core"
 )
 
 func TestQueueDeleteOptionsFromQuery(t *testing.T) {
@@ -66,7 +67,7 @@ func TestHandleQueueDeleteError_ArrHTTPCode(t *testing.T) {
 			c, _ := gin.CreateTestContext(w)
 
 			// Wrap the error the way resilience.RetryWithBackoff does.
-			err := fmt.Errorf("failed after 3 retries: %w", &arr.ErrArr{Service: "sonarr", Op: "delete_queue_item", HttpCode: tt.upstream})
+			err := fmt.Errorf("failed after 3 retries: %w", &core.ServiceError{Service: "sonarr", Op: "delete_queue_item", HTTPCode: tt.upstream})
 			if !handleQueueDeleteError(c, err, "Sonarr", "sonarr-1", "123") {
 				t.Fatal("expected handled=true")
 			}
