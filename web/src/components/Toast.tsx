@@ -6,7 +6,6 @@
 import { FC } from "react";
 import { CheckCircleIcon, ExclamationCircleIcon, ExclamationTriangleIcon, InformationCircleIcon, XMarkIcon } from "@heroicons/react/24/solid";
 import { toast, Toast as Tooast } from "react-hot-toast";
-import { classNames } from "../utils";
 
 type Props = {
   type: "error" | "success" | "warning" | "info";
@@ -16,10 +15,7 @@ type Props = {
 
 const Toast: FC<Props> = ({ type, body, t }) => (
   <div
-    className={classNames(
-      t?.visible ? "animate-enter" : "animate-leave",
-      "max-w-sm w-full bg-white dark:bg-gray-800 whitespace-pre-wrap shadow-2xl rounded-lg pointer-events-auto overflow-hidden"
-    )}
+    className={`${t?.visible ? "animate-enter" : "animate-leave"} max-w-sm w-full bg-white dark:bg-gray-800 whitespace-pre-wrap shadow-2xl rounded-lg pointer-events-auto overflow-hidden`}
   >
     <div className="p-4">
       <div className="flex items-start">
