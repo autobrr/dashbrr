@@ -15,18 +15,8 @@ var (
 )
 
 const (
-	PrefixSession = "session:"
-	PrefixHealth  = "health:"
-	PrefixVersion = "version:"
-	PrefixRate    = "rate:"
-
-	// Cache durations
-	DefaultTTL  = 15 * time.Minute
-	HealthTTL   = 30 * time.Minute
-	StatsTTL    = 5 * time.Minute
-	SessionsTTL = 1 * time.Minute
-
-	CleanupInterval = 1 * time.Minute // Increased to reduce cleanup frequency
+	DefaultTTL      = 15 * time.Minute
+	CleanupInterval = 1 * time.Minute
 )
 
 // LocalCache provides in-memory caching for store implementations.
