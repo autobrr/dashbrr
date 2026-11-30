@@ -5,10 +5,6 @@ package types
 
 import "time"
 
-type QuiHealthResponse struct {
-	Status string `json:"status"`
-}
-
 type QuiInstance struct {
 	ID                 int    `json:"id"`
 	Name               string `json:"name"`
