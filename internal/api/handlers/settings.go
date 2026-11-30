@@ -19,7 +19,6 @@ import (
 	"github.com/autobrr/dashbrr/internal/services/cache"
 	"github.com/autobrr/dashbrr/internal/services/catalog"
 	"github.com/autobrr/dashbrr/internal/services/core"
-	"github.com/autobrr/dashbrr/internal/services/manager"
 	"github.com/autobrr/dashbrr/internal/types"
 )
 
@@ -30,11 +29,10 @@ const (
 )
 
 type SettingsHandler struct {
-	db             *database.DB
-	cache          cache.Store
-	serviceManager *manager.ServiceManager
-	poller         *Poller
-	lastDebugLog   time.Time
+	db           *database.DB
+	cache        cache.Store
+	poller       *Poller
+	lastDebugLog time.Time
 }
 
 func serviceConfigResponse(c models.ServiceConfiguration) models.ServiceConfiguration {
@@ -47,11 +45,10 @@ const discoveredServiceMessage = "Kubernetes discovery manages this service. Cha
 
 func NewSettingsHandler(db *database.DB, cache cache.Store, poller *Poller) *SettingsHandler {
 	return &SettingsHandler{
-		db:             db,
-		cache:          cache,
-		serviceManager: manager.NewServiceManager(db, cache),
-		poller:         poller,
-		lastDebugLog:   time.Now().Add(-configDebugLogTTL), // Initialize to ensure first log happens
+		db:           db,
+		cache:        cache,
+		poller:       poller,
+		lastDebugLog: time.Now().Add(-configDebugLogTTL), // Initialize to ensure first log happens
 	}
 }
 
@@ -248,8 +245,6 @@ func (h *SettingsHandler) CreateSettings(c *gin.Context) {
 }
 
 func (h *SettingsHandler) serviceSaved(ctx context.Context, config *models.ServiceConfiguration) {
-	h.serviceManager.InitializeService(ctx, config)
-
 	if err := InvalidateSettingsCache(ctx, h.cache); err != nil {
 		log.Warn().Err(err).Msg("Failed to delete configuration cache")
 	}
