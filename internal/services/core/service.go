@@ -438,24 +438,3 @@ func (s *ServiceCore) GetCachedVersion(ctx context.Context, baseURL, apiKey stri
 
 	return version, nil
 }
-
-// ConcurrentRequest executes multiple requests concurrently and returns their results
-func (s *ServiceCore) ConcurrentRequest(requests []func() (any, error)) []any {
-	var wg sync.WaitGroup
-	results := make([]any, len(requests))
-
-	for i, request := range requests {
-		wg.Add(1)
-		go func(index int, req func() (any, error)) {
-			defer wg.Done()
-			if result, err := req(); err == nil {
-				results[index] = result
-			} else {
-				log.Error().Err(err).Int("request_index", index).Msg("Concurrent request failed")
-			}
-		}(i, request)
-	}
-
-	wg.Wait()
-	return results
-}
