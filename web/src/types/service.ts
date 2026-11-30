@@ -20,7 +20,6 @@ export interface ServiceHealth {
   updateAvailable?: boolean;
   stats?: ServiceStats;
   details?: ServiceDetails;
-  extras?: Record<string, unknown>;
 }
 
 // Base Service interface
@@ -76,72 +75,46 @@ export interface AutobrrIRC {
 export interface AutobrrReleases {
   data: AutobrrRelease[];
   count: number;
-  next_cursor: number;
 }
 
 export interface AutobrrRelease {
   id: number;
   filter_status: string;
-  rejections: string[];
   indexer: AutobrrIndexer;
   filter: string;
   protocol: string;
-  implementation: string;
-  timestamp: string;
   type: string | number;
   info_url: string;
   download_url: string;
-  group_id: string;
-  torrent_id: string;
   name: string;
-  normalized_hash: string;
   size: number;
   title: string;
-  sub_title: string;
   category: string;
   season: number;
   episode: number;
   year: number;
   month: number;
   day: number;
-  resolution: string;
   source: string;
   codec: string[];
   container: string;
-  hdr: string[] | null;
   group: string;
-  proper: boolean;
-  repack: boolean;
-  website: string;
-  hybrid: boolean;
-  edition: string[];
-  cut: string[];
-  media_processing: string;
   origin: string;
-  uploader: string;
-  pre_time: string;
   action_status: AutobrrActionStatus[];
 }
 
 export interface AutobrrIndexer {
   id: number;
   name: string;
-  identifier: string;
-  identifier_external: string;
 }
 
 export interface AutobrrActionStatus {
   id: number;
   status: string;
   action: string;
-  action_id: number;
   type: string;
   client: string;
   filter: string;
-  filter_id: number;
-  rejections: string[];
-  release_id: number;
-  timestamp: string;
 }
 
 // Maintainerr Types
@@ -157,49 +130,32 @@ export interface MaintainerrCollection {
 export interface PlexUser {
   id: string;
   title: string;
-  thumb?: string;
 }
 
 export interface PlexPlayer {
   address: string;
   device?: string;
-  machineIdentifier: string;
-  model: string;
   platform: string;
-  platformVersion: string;
   product: string;
-  profile: string;
-  remotePublicAddress: string;
   state: string;
   title: string;
   version: string;
   local: boolean;
-  relayed: boolean;
-  secure: boolean;
-  userID: number;
 }
 
 export interface PlexMediaStream {
-  audioChannelLayout?: string;
-  bitDepth?: number;
   bitrate?: number;
   channels?: number;
   codec: string;
-  displayTitle: string;
-  extendedDisplayTitle: string;
   id: string;
-  samplingRate?: number;
   selected: boolean;
-  streamType: number;
   location: string;
 }
 
 export interface PlexMediaPart {
   container: string;
   duration: number;
-  file: string;
   size: number;
-  decision: string;
   selected: boolean;
   streams?: PlexMediaStream[];
 }
@@ -217,7 +173,6 @@ export interface PlexMedia {
 
 export interface PlexTranscodeSession {
   key: string;
-  throttled: boolean;
   complete: boolean;
   progress: number;
   speed: number;
@@ -226,27 +181,16 @@ export interface PlexTranscodeSession {
   audioDecision: "transcode" | "copy" | "direct play";
   protocol: string;
   container: string;
-  videoCodec: string;
   audioCodec: string;
   width: number;
   height: number;
-  transcodeHwRequested: boolean;
-  transcodeHwFullPipeline: boolean;
-  timeStamp: number;
-  maxOffsetAvailable: number;
-  minOffsetAvailable: number;
 }
 
 export interface PlexSession {
-  addedAt: number;
   duration: number;
-  grandparentArt?: string;
-  grandparentGuid?: string;
-  grandparentKey?: string;
   grandparentTitle?: string;
   guid: string;
   key: string;
-  parentTitle?: string;
   title: string;
   type: string;
   viewOffset: number;
@@ -256,7 +200,6 @@ export interface PlexSession {
   Media?: PlexMedia[];
   Session?: {
     id: string;
-    bandwidth: number;
     location: string;
   };
   TranscodeSession?: PlexTranscodeSession;
@@ -267,7 +210,6 @@ export interface JellyfinDetails {
   activeStreams: number;
   transcoding: number;
   paused: number;
-  serverName?: string;
 }
 
 export interface JellyfinSystemInfo {
@@ -304,11 +246,7 @@ export interface JellyfinPlayerState {
 export interface JellyfinTranscodingInfo {
   AudioCodec?: string;
   VideoCodec?: string;
-  Container?: string;
-  IsVideoDirect?: boolean;
-  IsAudioDirect?: boolean;
   Bitrate?: number;
-  CompletionPercentage?: number;
   Width?: number;
   Height?: number;
   AudioChannels?: number;
@@ -320,7 +258,6 @@ export interface JellyfinSession {
   Client?: string;
   DeviceName?: string;
   DeviceType?: string;
-  ApplicationVersion?: string;
   IsActive?: boolean;
   PlayState?: JellyfinPlayerState;
   NowPlayingItem?: JellyfinNowPlayingItem;
@@ -363,8 +300,6 @@ export interface OverseerrMediaRequest {
     updatedAt: string;
     serviceUrl?: string;
     title?: string;
-    externalServiceId?: number;
-    externalServiceSlug?: string;
   };
   requestedBy: {
     id: number;
@@ -414,16 +349,13 @@ export interface ArrQueueItem {
   size: number;
   sizeleft: number;
   timeleft: string;
-  estimatedCompletionTime: string;
   protocol: string; // "usenet" or "torrent"
   indexer: string;
   downloadClient: string;
   customFormatScore: number;
-  trackedDownloadStatus: string;
   trackedDownloadState: string;
   statusMessages: { title: string; messages: string[] }[] | null;
   errorMessage: string;
-  downloadId: string;
 }
 
 // totalRecords counts the full queue; records holds the first page only.
@@ -469,7 +401,6 @@ export interface ProwlarrIndexer {
   priority: number;
   averageResponseTime: number;
   numberOfGrabs: number;
-  numberOfQueries: number;
 }
 
 export interface ProwlarrStats {
@@ -477,22 +408,12 @@ export interface ProwlarrStats {
   failCount: number;
   indexerCount: number;
   numberOfGrabs: number;
-  numberOfQueries: number;
 }
 
 export interface ProwlarrIndexerStats {
   id: number;
-  indexerId: number;
-  indexerName: string;
   averageResponseTime: number;
-  numberOfQueries: number;
   numberOfGrabs: number;
-  numberOfRssQueries: number;
-  numberOfAuthQueries: number;
-  numberOfFailedQueries: number;
-  numberOfFailedGrabs: number;
-  numberOfFailedRssQueries: number;
-  numberOfFailedAuthQueries: number;
 }
 
 export interface TraefikSection {
@@ -502,9 +423,7 @@ export interface TraefikSection {
 }
 
 export interface TraefikSchemeOverview {
-  routers?: TraefikSection;
   services?: TraefikSection;
-  middlewares?: TraefikSection;
 }
 
 export interface TraefikFeatures {
@@ -516,8 +435,6 @@ export interface TraefikFeatures {
 export interface TraefikOverview {
   http: TraefikSchemeOverview;
   tcp: TraefikSchemeOverview;
-  udp: TraefikSchemeOverview;
-  features?: TraefikFeatures;
   providers?: string[];
 }
 
@@ -527,8 +444,6 @@ export interface TraefikRouter {
   status: string;
   rule: string;
   service: string;
-  entryPoints?: string[];
-  middlewares?: string[];
   using?: string[];
 }
 
@@ -551,12 +466,6 @@ export interface TraefikCertificate {
 export interface TraefikCertificateSummary {
   total: number;
   expired: number;
-  expiringSoon: number;
-  nextExpiry?: string;
-  nextExpiryUnix?: number;
-  nextExpiryInSeconds?: number;
-  metricsUrl?: string;
-  metricName?: string;
   certificates?: TraefikCertificate[];
 }
 
@@ -568,7 +477,6 @@ export interface SabnzbdQueueSlot {
   sizeleft: string;
   percentage: string;
   timeleft: string;
-  cat: string;
   priority: string;
 }
 
@@ -603,7 +511,6 @@ export interface SabnzbdHistorySlot {
   fail_message: string;
   category: string;
   size: string;
-  completed: number;
 }
 
 export interface SabnzbdSummary {
@@ -642,23 +549,15 @@ export interface NzbgetQueueItem {
   RemainingSizeLo: number;
   RemainingSizeHi: number;
   RemainingSizeMB: number;
-  DownloadedSizeMB: number;
-  DownloadTimeSec: number;
   Health: number;
-  CriticalHealth: number;
 }
 
 export interface NzbgetHistoryItem {
   NZBID: number;
-  Kind: string;
   Name: string;
   NZBName: string;
   Category: string;
   Status: string;
-  HistoryTime: number;
-  FileSizeMB: number;
-  DownloadedSizeMB: number;
-  DownloadTimeSec: number;
 }
 
 export interface NzbgetSummary {
@@ -700,8 +599,6 @@ export interface QuiInstance {
   name: string;
   connected: boolean;
   isActive: boolean;
-  connectionStatus?: string;
-  hasDecryptionError?: boolean;
 }
 
 export interface QuiInstanceTransfer {
@@ -709,49 +606,33 @@ export interface QuiInstanceTransfer {
   name: string;
   connected: boolean;
   active: boolean;
-  connectionStatus?: string;
   downloaded: number;
   uploaded: number;
   downloadSpeed: number;
   uploadSpeed: number;
-  dhtNodes: number;
 }
 
 export interface QuiTransferSummary {
-  totalInstances: number;
-  activeInstances: number;
-  connectedInstances: number;
   downloadSpeed: number;
   uploadSpeed: number;
   downloaded: number;
   uploaded: number;
-  dhtNodes: number;
 }
 
 export interface QuiCrossSeedSettings {
   enabled: boolean;
-  runIntervalMinutes: number;
 }
 
 export interface QuiCrossSeedRun {
   id: number;
   status: string;
   mode: string;
-  triggeredBy: string;
-  startedAt: string;
-  completedAt?: string;
-  candidatesFound: number;
-  torrentsAdded: number;
-  torrentsFailed: number;
-  torrentsSkipped: number;
   message?: string;
   errorMessage?: string;
 }
 
 export interface QuiCrossSeedStatus {
   settings?: QuiCrossSeedSettings;
-  lastRun?: QuiCrossSeedRun;
-  nextRunAt?: string;
   running: boolean;
 }
 
@@ -822,7 +703,6 @@ export interface ServiceStats {
   qui?: {
     instances?: QuiInstance[];
     transfers?: QuiInstanceTransfer[];
-    crossSeed?: QuiCrossSeedStatus;
   };
 }
 
@@ -831,7 +711,6 @@ export interface ServiceDetails {
   general?: Record<string, string | number | boolean>;
   autobrr?: {
     irc: AutobrrIRC[];
-    base_url: string;
   };
   plex?: {
     activeStreams: number;
@@ -847,49 +726,29 @@ export interface ServiceDetails {
     maintenance: number;
     issues: number;
   };
-  maintainerr?: {
-    activeCollections: number;
-    totalMedia: number;
-  };
   overseerr?: {
-    lastRequestDate?: Date;
-    totalRequests?: number;
     pendingCount?: number;
   };
   bazarr?: {
-    episodeBacklog: number;
-    movieBacklog: number;
     providersWithIssues: number;
     healthIssues: number;
-    sonarrSignalR?: string;
-    radarrSignalR?: string;
   };
   sabnzbd?: {
     queueCount: number;
-    totalQueueCount: number;
     failedCount: number;
     warningsCount: number;
     status: string;
     speed: string;
-    timeLeft: string;
-    sizeLeft: string;
-    incompleteFree: string;
-    completeFree: string;
-    recentFailureLen: number;
   };
   nzbget?: {
     queueCount: number;
     failedCount: number;
-    downloadPaused: boolean;
-    quotaReached: boolean;
     speedBps: number;
     remainingBytes: number;
     freeDiskBytes: number;
-    recentFailureLen: number;
   };
   prowlarr?: {
     activeIndexers: number;
-    totalGrabs: number;
   };
   traefik?: {
     routerTotal: number;
@@ -926,7 +785,6 @@ export interface ServiceDetails {
     crossSeed?: {
       enabled: boolean;
       running: boolean;
-      nextRunAt?: string;
     };
   };
 }
