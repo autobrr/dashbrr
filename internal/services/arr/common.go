@@ -121,16 +121,6 @@ func GetArrSystemStatusWithVersion(
 	return status.Version, nil
 }
 
-// GetArrSystemStatus provides a common implementation for getting system status using v3 API.
-func GetArrSystemStatus(
-	ctx context.Context,
-	service, url, apiKey string,
-	getVersionFromCache func(context.Context, string) string,
-	cacheVersion func(context.Context, string, string, time.Duration) error,
-) (string, error) {
-	return GetArrSystemStatusWithVersion(ctx, service, "v3", url, apiKey, getVersionFromCache, cacheVersion)
-}
-
 // CheckArrForUpdates provides a common implementation for checking updates
 func CheckArrForUpdatesWithVersion(ctx context.Context, service, apiVersion, url, apiKey string) (bool, error) {
 	if url == "" {
@@ -176,11 +166,6 @@ func CheckArrForUpdatesWithVersion(ctx context.Context, service, apiVersion, url
 	}
 
 	return false, nil
-}
-
-// CheckArrForUpdates provides a common implementation for checking updates using v3 API.
-func CheckArrForUpdates(ctx context.Context, service, url, apiKey string) (bool, error) {
-	return CheckArrForUpdatesWithVersion(ctx, service, "v3", url, apiKey)
 }
 
 func ExtractMessageField(body []byte) string {

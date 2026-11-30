@@ -22,16 +22,17 @@ import (
 // App describes one *arr app. The name and the API version are the only
 // values that differ between *arr apps.
 type App struct {
-	Name       string // service type, for example "sonarr"
-	APIVersion string // path segment, for example "v3"
+	Name        string // service type, for example "sonarr"
+	DisplayName string
+	APIVersion  string // path segment, for example "v3"
 }
 
 var (
-	Sonarr   = App{Name: "sonarr", APIVersion: "v3"}
-	Radarr   = App{Name: "radarr", APIVersion: "v3"}
-	Lidarr   = App{Name: "lidarr", APIVersion: "v1"}
-	Readarr  = App{Name: "readarr", APIVersion: "v1"}
-	Whisparr = App{Name: "whisparr", APIVersion: "v3"}
+	Sonarr   = App{Name: "sonarr", DisplayName: "Sonarr", APIVersion: "v3"}
+	Radarr   = App{Name: "radarr", DisplayName: "Radarr", APIVersion: "v3"}
+	Lidarr   = App{Name: "lidarr", DisplayName: "Lidarr", APIVersion: "v1"}
+	Readarr  = App{Name: "readarr", DisplayName: "Readarr", APIVersion: "v1"}
+	Whisparr = App{Name: "whisparr", DisplayName: "Whisparr", APIVersion: "v3"}
 )
 
 // Apps holds one App for each *arr app.

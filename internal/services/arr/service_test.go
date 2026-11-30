@@ -1,19 +1,16 @@
 // Copyright (c) 2026, s0up and the autobrr contributors.
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-package whisparr
+package arr
 
 import "testing"
 
-// Whisparr V2 is a Sonarr V3 fork, so the service must speak /api/v3 and
-// authenticate with X-Api-Key. A wrong default port or an API version copied
-// from Lidarr would break these without failing to compile.
 func TestNewWhisparrServiceDefaults(t *testing.T) {
 	t.Parallel()
 
-	service, ok := NewWhisparrService().(*WhisparrService)
+	service, ok := NewService(Whisparr)().(*Service)
 	if !ok {
-		t.Fatalf("NewWhisparrService did not return *WhisparrService")
+		t.Fatalf("NewService(Whisparr) did not return *Service")
 	}
 
 	if got, want := service.Type, "whisparr"; got != want {
@@ -24,10 +21,10 @@ func TestNewWhisparrServiceDefaults(t *testing.T) {
 	}
 }
 
-func TestGetHealthEndpoint(t *testing.T) {
+func TestWhisparrHealthEndpoint(t *testing.T) {
 	t.Parallel()
 
-	service := &WhisparrService{}
+	service := &Service{app: Whisparr}
 
 	tests := []struct {
 		name    string
