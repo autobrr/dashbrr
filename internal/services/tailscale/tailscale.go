@@ -141,9 +141,15 @@ func (s *TailscaleService) CheckHealth(ctx context.Context, url string, apiKey s
 	defer cancel()
 
 	// Get version using GetCachedVersion for better caching
-	version, err := s.GetCachedVersion(healthCtx, url, apiKey, func(baseURL, key string) (string, error) {
+	version, versionErr := s.GetCachedVersion(healthCtx, url, apiKey, func(baseURL, key string) (string, error) {
 		return s.getVersion(healthCtx, baseURL, key)
 	})
+	if versionErr != nil {
+		log.Warn().
+			Err(versionErr).
+			Str("url", core.RedactURL(url)).
+			Msg("Failed to fetch Tailscale version")
+	}
 
 	apiResponse, responseTime, err := s.getDevicesWithContext(healthCtx, apiKey)
 	if err != nil {
