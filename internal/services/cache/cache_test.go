@@ -22,24 +22,15 @@ type testStruct struct {
 func setupTestCache(t *testing.T) Store {
 	t.Helper()
 
-	store, err := InitCache(context.Background(), Config{
-		DataDir: t.TempDir(),
-		testing: true, // bypass singleton for isolated integration tests
-	})
-	require.NoError(t, err)
-	return store
+	return NewMemoryStore(context.Background(), t.TempDir())
 }
 
 func TestInitCache(t *testing.T) {
-	store, err := InitCache(context.Background(), Config{
-		DataDir: t.TempDir(),
-		testing: true,
-	})
+	store, err := InitCache(context.Background(), Config{DataDir: t.TempDir()})
 	require.NoError(t, err)
 	require.NotNil(t, store)
 	_, ok := store.(*MemoryStore)
 	assert.True(t, ok, "expected MemoryStore type")
-	require.NoError(t, store.Close())
 }
 
 func TestBasicOperations(t *testing.T) {

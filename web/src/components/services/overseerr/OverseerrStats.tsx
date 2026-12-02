@@ -14,8 +14,6 @@ import {
   ClockIcon
 } from "@heroicons/react/24/outline";
 import { api } from "../../../utils/api";
-import { toast } from "react-hot-toast";
-import Toast from "../../Toast";
 import { FaFilm, FaTv, FaUser } from "react-icons/fa";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import { combineServiceMessage } from "../../../utils/serviceMessage";
@@ -28,6 +26,7 @@ import {
   resolveRequestStatus
 } from "./status";
 import { requestLink } from "./requestLink";
+import { showToast } from "../../../utils/showToast";
 
 interface OverseerrStatsProps {
   instanceId: string;
@@ -108,27 +107,15 @@ export const OverseerrStats: React.FC<OverseerrStatsProps> = ({
       setStatusOverrides((prev) => ({ ...prev, [selectedRequest.id]: status }));
 
       // Show success toast
-      toast.custom((t) => (
-        <Toast
-          type="success"
-          body={`Successfully ${modalAction}d request for ${
-            selectedRequest.media.title || "media"
-          }`}
-          t={t}
-        />
-      ));
+      showToast("success", `Successfully ${modalAction}d request for ${
+        selectedRequest.media.title || "media"
+      }`);
 
       setSelectedRequest(null);
       setModalAction(null);
     } catch (error) {
       console.error("Failed to update request status:", error);
-      toast.custom((t) => (
-        <Toast
-          type="error"
-          body={`Failed to ${modalAction} request: ${error}`}
-          t={t}
-        />
-      ));
+      showToast("error", `Failed to ${modalAction} request: ${error}`);
     }
   };
 

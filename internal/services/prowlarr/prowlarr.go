@@ -6,6 +6,7 @@ package prowlarr
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -30,10 +31,6 @@ func NewProwlarrService() models.ServiceHealthChecker {
 	service := &ProwlarrService{}
 	service.Type = "prowlarr"
 	service.DisplayName = "Prowlarr"
-	service.Description = "Monitor and manage your Prowlarr instance"
-	service.DefaultURL = "http://localhost:9696"
-	service.HealthEndpoint = "/api/v1/health"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -50,16 +47,16 @@ func (s *ProwlarrService) CheckForUpdates(ctx context.Context, url, apiKey strin
 // GetIndexers fetches indexer configuration and stats baseline from Prowlarr.
 func (s *ProwlarrService) GetIndexers(ctx context.Context, baseURL, apiKey string) ([]types.ProwlarrIndexer, error) {
 	if baseURL == "" {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexers", Err: fmt.Errorf("URL is required")}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexers", Err: errors.New("URL is required")}
 	}
 
 	indexersURL, err := core.RequestURL(baseURL, "/api/v1/indexer")
 	if err != nil {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexers", Err: err}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexers", Err: err}
 	}
 	resp, err := arr.MakeArrRequest(ctx, http.MethodGet, indexersURL, apiKey, nil)
 	if err != nil {
-		return nil, &arr.ErrArr{
+		return nil, &core.ServiceError{
 			Service: "prowlarr",
 			Op:      "get_indexers",
 			Err:     fmt.Errorf("failed to make request: %w", err),
@@ -68,12 +65,12 @@ func (s *ProwlarrService) GetIndexers(ctx context.Context, baseURL, apiKey strin
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexers", HttpCode: resp.StatusCode}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexers", HTTPCode: resp.StatusCode}
 	}
 
 	var indexers []types.ProwlarrIndexer
 	if err := json.NewDecoder(resp.Body).Decode(&indexers); err != nil {
-		return nil, &arr.ErrArr{
+		return nil, &core.ServiceError{
 			Service: "prowlarr",
 			Op:      "get_indexers",
 			Err:     fmt.Errorf("failed to parse response: %w", err),
@@ -89,32 +86,32 @@ func (s *ProwlarrService) GetIndexers(ctx context.Context, baseURL, apiKey strin
 // GetIndexerStats fetches indexer statistics from Prowlarr
 func (s *ProwlarrService) GetIndexerStats(ctx context.Context, baseURL, apiKey string) (*types.ProwlarrIndexerStatsResponse, error) {
 	if baseURL == "" {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexer_stats", Err: fmt.Errorf("URL is required")}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexer_stats", Err: errors.New("URL is required")}
 	}
 
 	statsURL, err := buildIndexerStatsURL(baseURL, time.Now())
 	if err != nil {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexer_stats", Err: err}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexer_stats", Err: err}
 	}
 
 	resp, err := arr.MakeArrRequest(ctx, http.MethodGet, statsURL, apiKey, nil)
 	if err != nil {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexer_stats", Err: fmt.Errorf("failed to make request: %w", err)}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexer_stats", Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexer_stats", HttpCode: resp.StatusCode}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexer_stats", HTTPCode: resp.StatusCode}
 	}
 
 	body, err := s.ReadBody(resp)
 	if err != nil {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexer_stats", Err: fmt.Errorf("failed to read response: %w", err)}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexer_stats", Err: fmt.Errorf("failed to read response: %w", err)}
 	}
 
 	var stats types.ProwlarrIndexerStatsResponse
 	if err := json.Unmarshal(body, &stats); err != nil {
-		return nil, &arr.ErrArr{Service: "prowlarr", Op: "get_indexer_stats", Err: fmt.Errorf("failed to parse response: %w", err)}
+		return nil, &core.ServiceError{Service: "prowlarr", Op: "get_indexer_stats", Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 
 	return &stats, nil
@@ -129,12 +126,6 @@ func buildIndexerStatsURL(baseURL string, now time.Time) (string, error) {
 	query.Set("endDate", endDate.Format(time.RFC3339))
 
 	return core.RequestURLQuery(baseURL, query, "/api/v1/indexerstats")
-}
-
-// GetQueue gets the current queue status
-func (s *ProwlarrService) GetQueue(_ context.Context, _ string, _ string) (any, error) {
-	// Prowlarr doesn't have a queue system
-	return nil, nil
 }
 
 func (s *ProwlarrService) GetHealthEndpoint(baseURL string) (string, error) {

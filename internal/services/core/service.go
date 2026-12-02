@@ -6,6 +6,7 @@ package core
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -20,7 +21,6 @@ import (
 	"github.com/rs/zerolog/log"
 
 	"github.com/autobrr/dashbrr/internal/buildinfo"
-	"github.com/autobrr/dashbrr/internal/database"
 	"github.com/autobrr/dashbrr/internal/models"
 	"github.com/autobrr/dashbrr/internal/services/cache"
 )
@@ -59,20 +59,10 @@ func (r *cancelOnCloseReadCloser) Close() error {
 }
 
 type ServiceCore struct {
-	Type           string
-	DisplayName    string
-	Description    string
-	DefaultURL     string
-	ApiKey         string
-	HealthEndpoint string
-	Timeout        time.Duration // Added configurable timeout
-	cache          cache.Store
-	db             *database.DB
-}
-
-// SetDB sets the database instance for the service
-func (s *ServiceCore) SetDB(db *database.DB) {
-	s.db = db
+	Type        string
+	DisplayName string
+	Timeout     time.Duration // Added configurable timeout
+	cache       cache.Store
 }
 
 // SetTimeout sets a custom timeout for the service
@@ -247,6 +237,29 @@ func failsWithStatus(statusCode int, contentType string) bool {
 }
 
 // ReadBody reads and returns the response body
+func (s *ServiceCore) GetJSON(ctx context.Context, service, op, endpoint string, headers map[string]string, out any) error {
+	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, headers, nil)
+	if err != nil {
+		return &ServiceError{Service: service, Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return &ServiceError{Service: service, Op: op, HTTPCode: resp.StatusCode}
+	}
+
+	body, err := s.ReadBody(resp)
+	if err != nil {
+		return &ServiceError{Service: service, Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
+	}
+
+	if err := json.Unmarshal(body, out); err != nil {
+		return &ServiceError{Service: service, Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
+	}
+
+	return nil
+}
+
 func (s *ServiceCore) ReadBody(resp *http.Response) ([]byte, error) {
 	if resp == nil {
 		return nil, ErrNilResponse
@@ -437,25 +450,4 @@ func (s *ServiceCore) GetCachedVersion(ctx context.Context, baseURL, apiKey stri
 	}
 
 	return version, nil
-}
-
-// ConcurrentRequest executes multiple requests concurrently and returns their results
-func (s *ServiceCore) ConcurrentRequest(requests []func() (any, error)) []any {
-	var wg sync.WaitGroup
-	results := make([]any, len(requests))
-
-	for i, request := range requests {
-		wg.Add(1)
-		go func(index int, req func() (any, error)) {
-			defer wg.Done()
-			if result, err := req(); err == nil {
-				results[index] = result
-			} else {
-				log.Error().Err(err).Int("request_index", index).Msg("Concurrent request failed")
-			}
-		}(i, request)
-	}
-
-	wg.Wait()
-	return results
 }

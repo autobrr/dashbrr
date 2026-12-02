@@ -86,12 +86,3 @@ type OverseerrDetails struct {
 	PendingCount  int `json:"pendingCount"`
 	TotalRequests int `json:"totalRequests"`
 }
-
-type OverseerrServiceHealth struct {
-	ServiceID   string           `json:"serviceId"`
-	Status      string           `json:"status"`
-	Message     string           `json:"message"`
-	LastChecked time.Time        `json:"lastChecked"`
-	Stats       OverseerrStats   `json:"stats"`
-	Details     OverseerrDetails `json:"details"`
-}

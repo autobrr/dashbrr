@@ -7,7 +7,6 @@ import (
 	"bufio"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -41,26 +40,6 @@ const (
 
 var prometheusLabelRegexp = regexp.MustCompile(`([a-zA-Z_][a-zA-Z0-9_]*)="((?:[^"\\]|\\.)*)"`)
 
-type ErrTraefik struct {
-	Op       string
-	Err      error
-	HttpCode int
-}
-
-func (e *ErrTraefik) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("traefik %s: server returned %s (%d)", e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("traefik %s: %v", e.Op, e.Err)
-	}
-	return fmt.Sprintf("traefik %s", e.Op)
-}
-
-func (e *ErrTraefik) Unwrap() error {
-	return e.Err
-}
-
 type TraefikService struct {
 	core.ServiceCore
 }
@@ -69,10 +48,6 @@ func NewTraefikService() models.ServiceHealthChecker {
 	service := &TraefikService{}
 	service.Type = "traefik"
 	service.DisplayName = "Traefik"
-	service.Description = "Monitor Traefik routers and runtime health"
-	service.DefaultURL = "http://localhost:8080"
-	service.HealthEndpoint = traefikVersionPath
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -124,7 +99,7 @@ func (s *TraefikService) getJSON(
 ) error {
 	endpoint, err := s.buildEndpoint(baseURL, path, query)
 	if err != nil {
-		return &ErrTraefik{Op: op, Err: err}
+		return &core.ServiceError{Service: "traefik", Op: op, Err: err}
 	}
 
 	headers := map[string]string{
@@ -134,26 +109,7 @@ func (s *TraefikService) getJSON(
 		headers["Authorization"] = authHeader
 	}
 
-	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, headers, nil)
-	if err != nil {
-		return &ErrTraefik{Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return &ErrTraefik{Op: op, HttpCode: resp.StatusCode}
-	}
-
-	body, err := s.ReadBody(resp)
-	if err != nil {
-		return &ErrTraefik{Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
-	}
-
-	if err := json.Unmarshal(body, out); err != nil {
-		return &ErrTraefik{Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
-	}
-
-	return nil
+	return s.GetJSON(ctx, "traefik", op, endpoint, headers, out)
 }
 
 func (s *TraefikService) GetVersion(ctx context.Context, baseURL, apiKey string) (string, error) {
@@ -168,7 +124,7 @@ func (s *TraefikService) GetVersion(ctx context.Context, baseURL, apiKey string)
 
 	version := strings.TrimSpace(payload.Version)
 	if version == "" {
-		return "", &ErrTraefik{Op: "get_version", Err: errors.New("version was empty")}
+		return "", &core.ServiceError{Service: "traefik", Op: "get_version", Err: errors.New("version was empty")}
 	}
 
 	if err := s.CacheVersion(ctx, baseURL, version, traefikVersionCacheTTL); err != nil {
@@ -404,7 +360,7 @@ func (s *TraefikService) metricsEndpoints(baseURL string) ([]string, error) {
 func (s *TraefikService) GetCertificateSummary(ctx context.Context, baseURL, apiKey string) (types.TraefikCertificateSummary, error) {
 	endpoints, err := s.metricsEndpoints(baseURL)
 	if err != nil {
-		return types.TraefikCertificateSummary{}, &ErrTraefik{Op: "get_cert_metrics", Err: err}
+		return types.TraefikCertificateSummary{}, &core.ServiceError{Service: "traefik", Op: "get_cert_metrics", Err: err}
 	}
 
 	headers := map[string]string{
@@ -421,7 +377,7 @@ func (s *TraefikService) GetCertificateSummary(ctx context.Context, baseURL, api
 		redacted := core.RedactURL(endpoint)
 		resp, reqErr := s.DoRequest(ctx, http.MethodGet, endpoint, headers, nil)
 		if reqErr != nil {
-			lastErr = &ErrTraefik{Op: "get_cert_metrics", Err: fmt.Errorf("request failed for %s: %w", redacted, reqErr)}
+			lastErr = &core.ServiceError{Service: "traefik", Op: "get_cert_metrics", Err: fmt.Errorf("request failed for %s: %w", redacted, reqErr)}
 			continue
 		}
 
@@ -440,17 +396,17 @@ func (s *TraefikService) GetCertificateSummary(ctx context.Context, baseURL, api
 		body, readErr := s.ReadBody(resp)
 		_ = resp.Body.Close()
 		if readErr != nil {
-			lastErr = &ErrTraefik{Op: "get_cert_metrics", Err: fmt.Errorf("read failed for %s: %w", redacted, readErr)}
+			lastErr = &core.ServiceError{Service: "traefik", Op: "get_cert_metrics", Err: fmt.Errorf("read failed for %s: %w", redacted, readErr)}
 			continue
 		}
 		if resp.StatusCode != http.StatusOK {
-			lastErr = &ErrTraefik{Op: "get_cert_metrics", Err: fmt.Errorf("status %d for %s", resp.StatusCode, redacted)}
+			lastErr = &core.ServiceError{Service: "traefik", Op: "get_cert_metrics", Err: fmt.Errorf("status %d for %s", resp.StatusCode, redacted)}
 			continue
 		}
 
 		summary, parseErr := parseTraefikCertificateMetrics(string(body), now)
 		if parseErr != nil {
-			lastErr = &ErrTraefik{Op: "get_cert_metrics", Err: fmt.Errorf("parse failed for %s: %w", redacted, parseErr)}
+			lastErr = &core.ServiceError{Service: "traefik", Op: "get_cert_metrics", Err: fmt.Errorf("parse failed for %s: %w", redacted, parseErr)}
 			continue
 		}
 

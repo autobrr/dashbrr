@@ -20,8 +20,6 @@ func NewGeneralService() models.ServiceHealthChecker {
 	service := &GeneralService{}
 	service.Type = "general"
 	service.DisplayName = "" // Allow display name to be set via configuration
-	service.Description = "Generic health check service for any URL endpoint"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -119,12 +117,4 @@ func (s *GeneralService) CheckHealth(ctx context.Context, url, apiKey string) (m
 	}
 
 	return s.CreateHealthResponse(startTime, "error", fmt.Sprintf("Unexpected response: %s", textResponse), extras), resp.StatusCode
-}
-
-func (s *GeneralService) GetVersion(ctx context.Context, url, apiKey string) (string, error) {
-	return "", nil // Version not supported for general service
-}
-
-func (s *GeneralService) GetLatestVersion(ctx context.Context) (string, error) {
-	return "", nil // Version not supported for general service
 }

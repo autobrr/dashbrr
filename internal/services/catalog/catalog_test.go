@@ -17,7 +17,7 @@ func TestRegistryCreatesEveryServiceType(t *testing.T) {
 		"emby":        "*jellyfin.JellyfinService",
 		"general":     "*general.GeneralService",
 		"jellyfin":    "*jellyfin.JellyfinService",
-		"lidarr":      "*lidarr.LidarrService",
+		"lidarr":      "*arr.Service",
 		"maintainerr": "*maintainerr.MaintainerrService",
 		"netbird":     "*netbird.Service",
 		"nzbget":      "*nzbget.NzbgetService",
@@ -25,14 +25,14 @@ func TestRegistryCreatesEveryServiceType(t *testing.T) {
 		"plex":        "*plex.PlexService",
 		"prowlarr":    "*prowlarr.ProwlarrService",
 		"qui":         "*qui.QuiService",
-		"radarr":      "*radarr.RadarrService",
-		"readarr":     "*readarr.ReadarrService",
+		"radarr":      "*arr.Service",
+		"readarr":     "*arr.Service",
 		"sabnzbd":     "*sabnzbd.SabnzbdService",
-		"sonarr":      "*sonarr.SonarrService",
+		"sonarr":      "*arr.Service",
 		"tailscale":   "*tailscale.TailscaleService",
 		"traefik":     "*traefik.TraefikService",
 		"uptimekuma":  "*uptimekuma.UptimeKumaService",
-		"whisparr":    "*whisparr.WhisparrService",
+		"whisparr":    "*arr.Service",
 	}
 	registry := catalog.Registry{}
 	for serviceType, wantType := range want {

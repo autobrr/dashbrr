@@ -12,26 +12,11 @@ import { QuiInstanceTransfer } from "../../../types/service";
 import { CollapsibleSection } from "../../ui/CollapsibleSection";
 import { useCollapsiblePreference } from "../../../hooks/useCollapsiblePreference";
 import { serviceSectionCollapseKey } from "../../../utils/collapsePreferences";
+import { formatBytes, formatSpeed } from "../../../utils";
 
 interface QuiStatsProps {
   instanceId: string;
 }
-
-const formatBytes = (value: number) => {
-  if (!Number.isFinite(value) || value <= 0) {
-    return "0 B";
-  }
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
-  let current = value;
-  let unit = 0;
-  while (current >= 1024 && unit < units.length - 1) {
-    current /= 1024;
-    unit++;
-  }
-  return `${current.toFixed(current >= 100 ? 0 : 1)} ${units[unit]}`;
-};
-
-const formatSpeed = (value: number) => `${formatBytes(value)}/s`;
 
 const toSpeedScore = (transfer: QuiInstanceTransfer) =>
   transfer.downloadSpeed + transfer.uploadSpeed;

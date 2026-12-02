@@ -27,26 +27,6 @@ const (
 	uptimeKumaAuthUser         = "dashbrr"
 )
 
-type ErrUptimeKuma struct {
-	Op       string
-	Err      error
-	HttpCode int
-}
-
-func (e *ErrUptimeKuma) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("uptimekuma %s: server returned %s (%d)", e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("uptimekuma %s: %v", e.Op, e.Err)
-	}
-	return fmt.Sprintf("uptimekuma %s", e.Op)
-}
-
-func (e *ErrUptimeKuma) Unwrap() error {
-	return e.Err
-}
-
 type UptimeKumaService struct {
 	core.ServiceCore
 }
@@ -55,10 +35,6 @@ func NewUptimeKumaService() models.ServiceHealthChecker {
 	service := &UptimeKumaService{}
 	service.Type = "uptimekuma"
 	service.DisplayName = "Uptime Kuma"
-	service.Description = "Monitor monitor health and incidents from Uptime Kuma"
-	service.DefaultURL = "http://localhost:3001"
-	service.HealthEndpoint = uptimeKumaMetricsPath
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -74,7 +50,7 @@ func (s *UptimeKumaService) GetSummary(ctx context.Context, baseURL, apiKey stri
 
 	summary, err := parseSummaryFromMetrics(metrics)
 	if err != nil {
-		return types.UptimeKumaSummaryResponse{}, &ErrUptimeKuma{Op: "parse_metrics", Err: err}
+		return types.UptimeKumaSummaryResponse{}, &core.ServiceError{Service: "uptimekuma", Op: "parse_metrics", Err: err}
 	}
 
 	return summary, nil
@@ -83,22 +59,22 @@ func (s *UptimeKumaService) GetSummary(ctx context.Context, baseURL, apiKey stri
 func (s *UptimeKumaService) getMetrics(ctx context.Context, baseURL, apiKey string) (string, error) {
 	endpoint, headers, err := buildMetricsRequest(baseURL, apiKey)
 	if err != nil {
-		return "", &ErrUptimeKuma{Op: "build_metrics_request", Err: err}
+		return "", &core.ServiceError{Service: "uptimekuma", Op: "build_metrics_request", Err: err}
 	}
 
 	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, headers, nil)
 	if err != nil {
-		return "", &ErrUptimeKuma{Op: "get_metrics", Err: fmt.Errorf("failed to make request: %w", err)}
+		return "", &core.ServiceError{Service: "uptimekuma", Op: "get_metrics", Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", &ErrUptimeKuma{Op: "get_metrics", HttpCode: resp.StatusCode}
+		return "", &core.ServiceError{Service: "uptimekuma", Op: "get_metrics", HTTPCode: resp.StatusCode}
 	}
 
 	body, err := s.ReadBody(resp)
 	if err != nil {
-		return "", &ErrUptimeKuma{Op: "get_metrics", Err: fmt.Errorf("failed to read response: %w", err)}
+		return "", &core.ServiceError{Service: "uptimekuma", Op: "get_metrics", Err: fmt.Errorf("failed to read response: %w", err)}
 	}
 
 	return string(body), nil

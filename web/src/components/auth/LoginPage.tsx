@@ -7,14 +7,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { RegisterCredentials } from "../../types/auth";
-import { toast } from "react-hot-toast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faOpenid } from "@fortawesome/free-brands-svg-icons";
 import { faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
-import Toast from "../Toast";
 import logo from "../../assets/logo.svg";
 import { Footer } from "../shared/Footer";
 import { api } from "../../utils/api";
+import { showToast } from "../../utils/showToast";
 
 type PasswordValidation = {
   minLength: boolean;
@@ -144,9 +143,7 @@ export function LoginPage() {
         // Check if passwords match
         if (formData.password !== formData.confirmPassword) {
           setError("Passwords do not match");
-          toast.custom((t) => (
-            <Toast type="error" body="Passwords do not match" t={t} />
-          ));
+          showToast("error", "Passwords do not match");
           return;
         }
 
@@ -156,13 +153,7 @@ export function LoginPage() {
         );
         if (!allRequirementsMet) {
           setError("Please meet all password requirements");
-          toast.custom((t) => (
-            <Toast
-              type="error"
-              body="Please meet all password requirements"
-              t={t}
-            />
-          ));
+          showToast("error", "Please meet all password requirements");
           return;
         }
 
@@ -175,26 +166,16 @@ export function LoginPage() {
             password: formData.password,
             email: defaultEmail,
           });
-          toast.custom((t) => (
-            <Toast type="success" body="Registration successful!" t={t} />
-          ));
+          showToast("success", "Registration successful!");
           setIsRegistering(false); // Switch back to login view
         } catch (err) {
           const errorMessage = err instanceof Error ? err.message : String(err);
           // Check for registration disabled error
           if (errorMessage.includes("Registration is disabled")) {
-            toast.custom((t) => (
-              <Toast
-                type="error"
-                body="Registration is disabled. A user already exists."
-                t={t}
-              />
-            ));
+            showToast("error", "Registration is disabled. A user already exists.");
             setIsRegistering(false); // Switch back to login mode
           } else {
-            toast.custom((t) => (
-              <Toast type="error" body={errorMessage} t={t} />
-            ));
+            showToast("error", errorMessage);
           }
           setError(errorMessage);
           return;
@@ -205,26 +186,16 @@ export function LoginPage() {
             username: formData.username,
             password: formData.password,
           });
-          toast.custom((t) => (
-            <Toast type="success" body="Login successful!" t={t} />
-          ));
+          showToast("success", "Login successful!");
         } catch (err) {
           const errorMessage = err instanceof Error ? err.message : String(err);
           // Check if the error indicates no users exist
           if (errorMessage.includes("User not found") && registrationEnabled) {
             setIsRegistering(true); // Switch to registration mode
-            toast.custom((t) => (
-              <Toast
-                type="info"
-                body="No user found. Please register a new account."
-                t={t}
-              />
-            ));
+            showToast("info", "No user found. Please register a new account.");
           } else {
             setError(errorMessage);
-            toast.custom((t) => (
-              <Toast type="error" body={errorMessage} t={t} />
-            ));
+            showToast("error", errorMessage);
           }
         }
       }
@@ -232,7 +203,7 @@ export function LoginPage() {
       const errorMessage =
         err instanceof Error ? err.message : "Authentication failed";
       setError(errorMessage);
-      toast.custom((t) => <Toast type="error" body={errorMessage} t={t} />);
+      showToast("error", errorMessage);
     }
   };
 

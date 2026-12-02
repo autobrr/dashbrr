@@ -6,7 +6,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useServiceData } from "../../../hooks/useServiceData";
 import { ProwlarrIndexer } from "../../../types/service";
-import { ProwlarrMessage } from "./ProwlarrMessage";
+import { ArrMessage } from "../common/ArrMessage";
 import { StatsSkeleton } from "../../ui/StatsSkeleton";
 import { combineServiceMessage } from "../../../utils/serviceMessage";
 import { useCollapsiblePreference } from "../../../hooks/useCollapsiblePreference";
@@ -70,7 +70,7 @@ export const ProwlarrStats: React.FC<ProwlarrStatsProps> = ({ instanceId }) => {
   return (
     <div className="space-y-4">
       {/* Status and Messages */}
-      <ProwlarrMessage status={service.status} message={message} />
+      <ArrMessage status={service.status} message={message} />
 
       {/* Active Indexers */}
       <div>

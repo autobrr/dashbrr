@@ -327,6 +327,16 @@ func writeDefaultConfig(path string, config *Config) error {
 }
 
 // LoadEnvOverrides loads configuration from environment variables
+func splitList(env string) []string {
+	items := []string{}
+	for item := range strings.SplitSeq(env, ",") {
+		if item = strings.TrimSpace(item); item != "" {
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
 func LoadEnvOverrides(config *Config) error {
 	// Server
 	if env := os.Getenv("DASHBRR__LISTEN_ADDR"); env != "" {
@@ -336,38 +346,13 @@ func LoadEnvOverrides(config *Config) error {
 		config.Server.BasePath = BasePath(env)
 	}
 	if env := os.Getenv("DASHBRR__CORS_ORIGINS"); env != "" {
-		// comma-separated list (e.g. "http://localhost:3000,https://dash.example.com")
-		parts := strings.Split(env, ",")
-		origins := make([]string, 0, len(parts))
-		for _, p := range parts {
-			o := strings.TrimSpace(p)
-			if o != "" {
-				origins = append(origins, o)
-			}
-		}
-		config.Server.CORSOrigins = origins
+		config.Server.CORSOrigins = splitList(env)
 	}
 	if env := os.Getenv("DASHBRR__CORS_HEADERS"); env != "" {
-		parts := strings.Split(env, ",")
-		h := make([]string, 0, len(parts))
-		for _, p := range parts {
-			v := strings.TrimSpace(p)
-			if v != "" {
-				h = append(h, v)
-			}
-		}
-		config.Server.CORSHeaders = h
+		config.Server.CORSHeaders = splitList(env)
 	}
 	if env := os.Getenv("DASHBRR__CORS_METHODS"); env != "" {
-		parts := strings.Split(env, ",")
-		m := make([]string, 0, len(parts))
-		for _, p := range parts {
-			v := strings.TrimSpace(p)
-			if v != "" {
-				m = append(m, v)
-			}
-		}
-		config.Server.CORSMethods = m
+		config.Server.CORSMethods = splitList(env)
 	}
 	if env := os.Getenv("DASHBRR__CORS_MAX_AGE_HOURS"); env != "" {
 		if n, err := strconv.Atoi(strings.TrimSpace(env)); err == nil && n > 0 {
@@ -384,14 +369,7 @@ func LoadEnvOverrides(config *Config) error {
 
 	// Arr
 	if env := os.Getenv("DASHBRR__ARR_IGNORED_HEALTH_CHECKS"); env != "" {
-		var checks []string
-		for p := range strings.SplitSeq(env, ",") {
-			v := strings.TrimSpace(p)
-			if v != "" {
-				checks = append(checks, v)
-			}
-		}
-		config.Arr.IgnoredHealthChecks = checks
+		config.Arr.IgnoredHealthChecks = splitList(env)
 	}
 
 	// Log

@@ -8,11 +8,11 @@ import (
 	"strings"
 
 	"github.com/autobrr/dashbrr/internal/models"
+	"github.com/autobrr/dashbrr/internal/services/arr"
 	"github.com/autobrr/dashbrr/internal/services/autobrr"
 	"github.com/autobrr/dashbrr/internal/services/bazarr"
 	"github.com/autobrr/dashbrr/internal/services/general"
 	"github.com/autobrr/dashbrr/internal/services/jellyfin"
-	"github.com/autobrr/dashbrr/internal/services/lidarr"
 	"github.com/autobrr/dashbrr/internal/services/maintainerr"
 	"github.com/autobrr/dashbrr/internal/services/netbird"
 	"github.com/autobrr/dashbrr/internal/services/nzbget"
@@ -20,14 +20,10 @@ import (
 	"github.com/autobrr/dashbrr/internal/services/plex"
 	"github.com/autobrr/dashbrr/internal/services/prowlarr"
 	"github.com/autobrr/dashbrr/internal/services/qui"
-	"github.com/autobrr/dashbrr/internal/services/radarr"
-	"github.com/autobrr/dashbrr/internal/services/readarr"
 	"github.com/autobrr/dashbrr/internal/services/sabnzbd"
-	"github.com/autobrr/dashbrr/internal/services/sonarr"
 	"github.com/autobrr/dashbrr/internal/services/tailscale"
 	"github.com/autobrr/dashbrr/internal/services/traefik"
 	"github.com/autobrr/dashbrr/internal/services/uptimekuma"
-	"github.com/autobrr/dashbrr/internal/services/whisparr"
 )
 
 type ServiceType struct {
@@ -37,11 +33,11 @@ type ServiceType struct {
 
 var serviceTypes = []ServiceType{
 	{"autobrr", autobrr.NewAutobrrService},
-	{"radarr", radarr.NewRadarrService},
-	{"sonarr", sonarr.NewSonarrService},
-	{"whisparr", whisparr.NewWhisparrService},
-	{"lidarr", lidarr.NewLidarrService},
-	{"readarr", readarr.NewReadarrService},
+	{"radarr", arr.NewService(arr.Radarr)},
+	{"sonarr", arr.NewService(arr.Sonarr)},
+	{"whisparr", arr.NewService(arr.Whisparr)},
+	{"lidarr", arr.NewService(arr.Lidarr)},
+	{"readarr", arr.NewService(arr.Readarr)},
 	{"bazarr", bazarr.NewBazarrService},
 	{"sabnzbd", sabnzbd.NewSabnzbdService},
 	{"nzbget", nzbget.NewNzbgetService},

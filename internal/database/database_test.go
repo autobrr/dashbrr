@@ -272,20 +272,6 @@ func TestServiceOperations(t *testing.T) {
 		t.Errorf("Expected 1 service, got %d", len(services))
 	}
 
-	// Test GetServiceByInstancePrefix
-	prefixService, err := db.GetServiceByInstancePrefix(ctx, "test-")
-	if err != nil {
-		t.Fatalf("Failed to get service by prefix: %v", err)
-	}
-
-	if prefixService == nil {
-		t.Fatal("Expected to find service by prefix, got nil")
-	}
-
-	if prefixService.InstanceID != service.InstanceID {
-		t.Errorf("Expected instance ID %s, got %s", service.InstanceID, prefixService.InstanceID)
-	}
-
 	// Test service deletion
 	err = db.DeleteService(ctx, "test-service-1")
 	if err != nil {

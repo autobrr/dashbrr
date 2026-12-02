@@ -645,7 +645,6 @@ func (p *Poller) runUptimeKumaSummary(ctx context.Context, svc models.ServiceCon
 
 func (p *Poller) runOverseerrRequests(ctx context.Context, svc models.ServiceConfiguration, _ string) error {
 	service := &overseerr.OverseerrService{}
-	service.SetDB(p.db)
 
 	stats, err := service.GetRequests(ctx, svc.URL, svc.APIKey)
 	if err != nil || stats == nil {

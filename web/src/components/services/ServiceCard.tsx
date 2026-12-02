@@ -49,8 +49,6 @@ interface ServiceCardProps {
   onRemove: () => void;
   dragHandleProps?: DragHandleProps;
   isDragging?: boolean;
-  isConnected?: boolean;
-  isInitialLoad?: boolean;
 }
 
 const formatLastChecked = (lastChecked: Date) => {
@@ -115,8 +113,6 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
   onRemove,
   dragHandleProps = {},
   isDragging = false,
-  isConnected = true,
-  isInitialLoad,
 }) => {
   const [showConfig, setShowConfig] = useState(false);
   const { isExpanded, toggle } = useCollapsiblePreference(
@@ -131,8 +127,6 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
   const needsConfiguration = !service.url;
   const shouldCompactContentLayout =
     !needsConfiguration &&
-    isConnected &&
-    !isInitialLoad &&
     !hasMeaningfulServiceContent(service);
   const layoutClasses = getServiceCardLayoutClasses(
     shouldCompactContentLayout ? "compact" : "regular"
@@ -140,17 +134,6 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
 
   const renderServiceSpecificControls = () => {
     if (needsConfiguration) return null;
-
-    // Don't render controls if we're not connected or still loading
-    if (!isConnected || isInitialLoad) {
-      return (
-        <div className="flex items-center justify-center p-6 text-center">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900/20 px-4 py-2 rounded-lg">
-            {isInitialLoad ? "Loading..." : "Disconnected from backend"}
-          </p>
-        </div>
-      );
-    }
 
     const renderer = SERVICE_STATS_RENDERERS[service.type];
     return renderer ? renderer(service.instanceId, service.url) : null;
@@ -166,7 +149,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
           needsConfiguration
             ? "border-2 border-dashed dark:border-zinc-600"
             : "border border-zinc-200 dark:border-zinc-700"
-        } ${!isConnected && "opacity-75"}`}
+        }`}
       >
         <div className="p-3 @md:p-4">
           <div
@@ -189,7 +172,6 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
                 accessUrl={currentConfig?.accessUrl || service.accessUrl}
                 version={service.version}
                 updateAvailable={service.updateAvailable}
-                healthEndpoint={service.healthEndpoint}
                 onConfigure={(e?: React.MouseEvent) => {
                   e?.stopPropagation();
                   setShowConfig(true);

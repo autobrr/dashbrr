@@ -5,7 +5,6 @@ package jellyfin
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -25,27 +24,6 @@ const (
 	jellyfinVersionCacheTTL = 1 * time.Hour
 )
 
-type ErrJellyfin struct {
-	Service  string
-	Op       string
-	Err      error
-	HttpCode int
-}
-
-func (e *ErrJellyfin) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("%s %s: server returned %s (%d)", e.Service, e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("%s %s: %v", e.Service, e.Op, e.Err)
-	}
-	return fmt.Sprintf("%s %s", e.Service, e.Op)
-}
-
-func (e *ErrJellyfin) Unwrap() error {
-	return e.Err
-}
-
 // JellyfinService is the client for Jellyfin and for Emby. The two servers
 // share the API that dashbrr reads. The fields below hold the differences.
 type JellyfinService struct {
@@ -60,18 +38,14 @@ type JellyfinService struct {
 
 func NewJellyfinService() models.ServiceHealthChecker {
 	service := &JellyfinService{
-		Type:           "jellyfin",
-		DisplayName:    "Jellyfin",
-		Description:    "Monitor and manage your Jellyfin server",
-		DefaultURL:     "http://localhost:8096",
-		HealthEndpoint: "/System/Info",
+		Type:        "jellyfin",
+		DisplayName: "Jellyfin",
 		// Jellyfin 12 disables the legacy token headers, X-Emby-Token included.
 		authHeader: func(apiKey string) (string, string) {
 			return "Authorization", fmt.Sprintf("MediaBrowser Token=%q", apiKey)
 		},
 		sessionQuery: url.Values{"ActiveWithinSeconds": {"300"}},
 	}
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -80,17 +54,13 @@ func NewJellyfinService() models.ServiceHealthChecker {
 // See docs/research/emby-api.md.
 func NewEmbyService() models.ServiceHealthChecker {
 	service := &JellyfinService{
-		Type:           "emby",
-		DisplayName:    "Emby",
-		Description:    "Monitor and manage your Emby server",
-		DefaultURL:     "http://localhost:8096",
-		HealthEndpoint: "/emby/System/Info",
+		Type:        "emby",
+		DisplayName: "Emby",
 		authHeader: func(apiKey string) (string, string) {
 			return "X-Emby-Token", apiKey
 		},
 		pathPrefix: "/emby",
 	}
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -124,37 +94,18 @@ func (s *JellyfinService) buildURL(baseURL, path string, query url.Values) (stri
 
 func (s *JellyfinService) getJSON(ctx context.Context, op, baseURL, apiKey, path string, query url.Values, out any) error {
 	if strings.TrimSpace(baseURL) == "" {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: errors.New("URL is required")}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: errors.New("URL is required")}
 	}
 	if strings.TrimSpace(apiKey) == "" {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: errors.New("API key is required")}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: errors.New("API key is required")}
 	}
 
 	endpoint, err := s.buildURL(baseURL, path, query)
 	if err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
+		return &core.ServiceError{Service: s.Type, Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
 	}
 
-	resp, err := s.DoRequest(ctx, http.MethodGet, endpoint, s.getHeaders(apiKey), nil)
-	if err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return &ErrJellyfin{Service: s.Type, Op: op, HttpCode: resp.StatusCode}
-	}
-
-	body, err := s.ReadBody(resp)
-	if err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
-	}
-
-	if err := json.Unmarshal(body, out); err != nil {
-		return &ErrJellyfin{Service: s.Type, Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
-	}
-
-	return nil
+	return s.GetJSON(ctx, s.Type, op, endpoint, s.getHeaders(apiKey), out)
 }
 
 func (s *JellyfinService) GetSystemInfo(ctx context.Context, baseURL, apiKey string) (types.JellyfinSystemInfo, error) {
@@ -177,7 +128,7 @@ func (s *JellyfinService) GetVersion(ctx context.Context, baseURL, apiKey string
 
 	version := strings.TrimSpace(info.Version)
 	if version == "" {
-		return "", &ErrJellyfin{Service: s.Type, Op: "get_version", Err: errors.New("version was empty")}
+		return "", &core.ServiceError{Service: s.Type, Op: "get_version", Err: errors.New("version was empty")}
 	}
 
 	if err := s.CacheVersion(ctx, baseURL, version, jellyfinVersionCacheTTL); err != nil {

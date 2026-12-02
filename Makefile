@@ -32,7 +32,7 @@ LDFLAGS=-s -w \
 	-X github.com/autobrr/dashbrr/internal/buildinfo.Commit=$(COMMIT) \
 	-X github.com/autobrr/dashbrr/internal/buildinfo.Date=$(BUILD_DATE)
 
-.PHONY: all clean frontend backend deps-go deps-frontend dev docker-dev docker-dev-quick docker-build help docker-clean test-integration test-integration-db test-integration-db-stop run lint lint-backend check-log-urls check-pr-body type-check preview check-air fmt gofix-changed gofix-check-changed precommit
+.PHONY: all clean frontend backend deps-go deps-frontend dev docker-dev docker-dev-quick docker-build help docker-clean test-integration test-integration-db test-integration-db-stop run lint lint-backend check-log-urls check-pr-body type-check preview check-air fmt gofix-changed precommit
 
 # Default target
 all: clean deps-frontend deps-go frontend backend
@@ -120,31 +120,6 @@ gofix-changed:
 		fi; \
 		rm -f "$$tmp"; \
 		echo "go fix applied."
-
-# Check go fix drift on changed Go files only (for CI/pre-commit)
-gofix-check-changed:
-	@echo "Checking go fix drift on changed Go files..."
-	@tmp=$$(mktemp); \
-		gofiles=$$({ git diff --name-only --diff-filter=d; git diff --name-only --cached --diff-filter=d; } | sort -u | grep '\.go$$' || true); \
-		if [ -z "$$gofiles" ]; then \
-			rm -f "$$tmp"; \
-			echo "No changed Go files for go fix check."; \
-			exit 0; \
-		fi; \
-		gopkgs=$$(printf '%s\n' "$$gofiles" | xargs -n 1 dirname | sort -u); \
-		printf '%s\n' "$$gopkgs" | while IFS= read -r pkg; do \
-			[ -n "$$pkg" ] || continue; \
-			go fix -diff "./$$pkg" >> "$$tmp" || true; \
-		done; \
-		if [ -s "$$tmp" ]; then \
-			echo "go fix changes required for changed Go files:"; \
-			cat "$$tmp"; \
-			rm -f "$$tmp"; \
-			echo "Run 'make gofix-changed'."; \
-			exit 1; \
-		fi; \
-		rm -f "$$tmp"; \
-		echo "go fix check clean."
 
 # Local pre-commit gate (changed files only)
 precommit: fmt gofix-changed lint-backend lint type-check
@@ -276,7 +251,6 @@ help:
 	@echo "  check-log-urls           - Fail when a URL log field skips core.RedactURL"
 	@echo "  check-pr-body PR=<n>     - Fail when the body of PR <n> skips a section of the PR template"
 	@echo "  gofix-changed            - Apply go fix to changed Go files only"
-	@echo "  gofix-check-changed      - Check go fix drift on changed Go files only"
 	@echo "  precommit                - Run local pre-commit gate (fmt + gofix + lint)"
 	@echo "  type-check              - Run TypeScript type checking"
 	@echo "  preview                  - Start frontend preview server"

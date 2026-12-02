@@ -20,10 +20,6 @@ import (
 	"github.com/autobrr/dashbrr/internal/services/core"
 )
 
-// DefaultURL is the NetBird Cloud API. A self-hosting user replaces it with the
-// address of their own management server.
-const DefaultURL = "https://api.netbird.io"
-
 // tokenPrefix marks a NetBird personal access token.
 const tokenPrefix = "nbp_"
 
@@ -95,10 +91,6 @@ func NewNetBirdService() models.ServiceHealthChecker {
 	service := &Service{}
 	service.Type = "netbird"
 	service.DisplayName = "NetBird"
-	service.Description = "Monitor the peers of your NetBird network"
-	service.DefaultURL = DefaultURL
-	service.HealthEndpoint = "/api/peers"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

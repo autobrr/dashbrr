@@ -14,6 +14,7 @@ import (
 	"github.com/autobrr/dashbrr/internal/database"
 	"github.com/autobrr/dashbrr/internal/models"
 	"github.com/autobrr/dashbrr/internal/services/arr"
+	"github.com/autobrr/dashbrr/internal/services/core"
 	"github.com/autobrr/dashbrr/internal/services/resilience"
 )
 
@@ -79,15 +80,15 @@ func handleQueueDeleteError(c *gin.Context, err error, serviceName, instanceID, 
 		return true
 	}
 
-	if arrErr, ok := errors.AsType[*arr.ErrArr](err); ok {
+	if arrErr, ok := errors.AsType[*core.ServiceError](err); ok {
 		log.Error().
 			Err(arrErr).
 			Str("instanceId", instanceID).
 			Str("queueId", queueID).
 			Msg(fmt.Sprintf("[%s] Failed to delete queue item", serviceName))
 
-		if arrErr.HttpCode > 0 {
-			c.JSON(normalizeUpstreamStatus(arrErr.HttpCode), gin.H{"error": arrErr.Error()})
+		if arrErr.HTTPCode > 0 {
+			c.JSON(normalizeUpstreamStatus(arrErr.HTTPCode), gin.H{"error": arrErr.Error()})
 			return true
 		}
 	}

@@ -78,7 +78,6 @@ func (h *OverseerrHandler) UpdateRequestStatus(c *gin.Context) {
 
 	// Create Overseerr service instance
 	service := &overseerr.OverseerrService{}
-	service.SetDB(h.db)
 
 	err = resilience.RetryWithBackoff(ctx, func() error {
 		return service.UpdateRequestStatus(ctx, overseerrConfig.URL, overseerrConfig.APIKey, reqID, approve)

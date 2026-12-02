@@ -89,11 +89,6 @@ export default defineConfig(({ mode }) => {
     include: ['react', 'react-dom'],
     exclude: ['virtual:pwa-register']
   },
-  css: {
-    modules: {
-      localsConvention: 'camelCase'
-    },
-  },
   plugins: [
     ...(swKiller ? [swKiller] : []),
     react({
@@ -172,22 +167,6 @@ export default defineConfig(({ mode }) => {
         // to the network. At the root, the service worker scope is the whole
         // origin, so either one would also answer pages of other apps.
         navigateFallback: null,
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          }
-        ],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

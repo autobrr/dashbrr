@@ -13,6 +13,7 @@ import { CollapsibleSection } from "../../ui/CollapsibleSection";
 import { useCollapsiblePreference } from "../../../hooks/useCollapsiblePreference";
 import { serviceSectionCollapseKey } from "../../../utils/collapsePreferences";
 import type { NzbgetSummary } from "../../../types/service";
+import { formatBytes, formatSpeed } from "../../../utils";
 
 interface NzbgetStatsProps {
   instanceId: string;
@@ -46,20 +47,6 @@ const EMPTY_SUMMARY: NzbgetSummary = {
 };
 
 const joinHiLo = (hi = 0, lo = 0): number => hi * 2 ** 32 + lo;
-
-const formatBytes = (value: number): string => {
-  if (!Number.isFinite(value) || value <= 0) return "0 B";
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
-  let current = value;
-  let unit = 0;
-  while (current >= 1024 && unit < units.length - 1) {
-    current /= 1024;
-    unit++;
-  }
-  return `${current.toFixed(current >= 100 ? 0 : 1)} ${units[unit]}`;
-};
-
-const formatSpeed = (value: number): string => `${formatBytes(value)}/s`;
 
 const formatStatus = (summary: NzbgetSummary): string => {
   if (summary.status.DownloadPaused) return "Paused";

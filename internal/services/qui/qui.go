@@ -48,10 +48,6 @@ func NewQuiService() models.ServiceHealthChecker {
 	service := &QuiService{}
 	service.Type = "qui"
 	service.DisplayName = "Qui"
-	service.Description = "Monitor qui and connected qBittorrent instances"
-	service.DefaultURL = "http://localhost:7476"
-	service.HealthEndpoint = "/health"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -176,25 +172,6 @@ func (s *QuiService) GetAllTimeTotals(ctx context.Context, url, apiKey string, i
 		return nil, fmt.Errorf("missing server state")
 	}
 	return response.ServerState, nil
-}
-
-func (s *QuiService) GetCrossSeedStatus(ctx context.Context, url, apiKey string) (*types.QuiCrossSeedStatus, error) {
-	var status types.QuiCrossSeedStatus
-	endpoint, err := core.RequestURL(url, "/api/cross-seed/status")
-	if err != nil {
-		return nil, err
-	}
-	_, err = s.requestJSON(
-		ctx,
-		endpoint,
-		apiKey,
-		true,
-		&status,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &status, nil
 }
 
 func summarizeQuiInstances(instances []types.QuiInstance) (active int, connected int, withCredentialErrors int) {

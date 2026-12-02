@@ -28,7 +28,6 @@ import (
 type DB struct {
 	*sql.DB
 	driver string
-	path   string
 	config *Config
 
 	squirrel sq.StatementBuilderType
@@ -100,7 +99,6 @@ func (config *Config) ApplyEnvOverrides() {
 func InitDBWithConfig(config *Config) (*DB, error) {
 	db := &DB{
 		driver: config.Driver,
-		path:   config.Path,
 		config: config,
 		// set default placeholder for squirrel to support both sqlite and postgres
 		squirrel: sq.StatementBuilder.PlaceholderFormat(sq.Dollar),
@@ -115,11 +113,6 @@ func InitDBWithConfig(config *Config) (*DB, error) {
 		Msg("Successfully connected to database")
 
 	return db, nil
-}
-
-// Path returns the database file path (for SQLite)
-func (db *DB) Path() string {
-	return db.path
 }
 
 func (db *DB) Open() error {
@@ -420,56 +413,6 @@ func (db *DB) FindServiceBy(ctx context.Context, params types.FindServiceParams)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
-		return nil, err
-	}
-
-	// Only set optional fields if they're not NULL
-	if url.Valid {
-		service.URL = url.String
-	}
-	if apiKey.Valid {
-		service.APIKey = apiKey.String
-	}
-	if accessURL.Valid {
-		service.AccessURL = accessURL.String
-	}
-
-	return &service, nil
-}
-
-// GetServiceByInstancePrefix retrieves a service configuration by its instance ID prefix
-func (db *DB) GetServiceByInstancePrefix(ctx context.Context, prefix string) (*models.ServiceConfiguration, error) {
-	var service models.ServiceConfiguration
-	var url, apiKey, accessURL sql.NullString
-
-	var query string
-	if db.driver == "postgres" {
-		query = `
-			SELECT id, instance_id, display_name, url, api_key, access_url
-			FROM service_configurations 
-			WHERE instance_id LIKE $1 || '%'
-			LIMIT 1`
-	} else {
-		query = `
-			SELECT id, instance_id, display_name, url, api_key, access_url
-			FROM service_configurations 
-			WHERE instance_id LIKE ? || '%'
-			LIMIT 1`
-	}
-
-	err := db.QueryRowContext(ctx, query, prefix).Scan(
-		&service.ID,
-		&service.InstanceID,
-		&service.DisplayName,
-		&url,
-		&apiKey,
-		&accessURL,
-	)
-
-	if err == sql.ErrNoRows {
-		return nil, nil
-	}
-	if err != nil {
 		return nil, err
 	}
 

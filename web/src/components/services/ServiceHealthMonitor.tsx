@@ -20,7 +20,6 @@ export const ServiceHealthMonitor = memo(() => {
       <ServiceGrid
         services={displayServices}
         onRemoveService={removeServiceInstance}
-        isConnected={true}
         isLoading={isLoading}
       />
     </div>

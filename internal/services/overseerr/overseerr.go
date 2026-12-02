@@ -17,7 +17,6 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/autobrr/dashbrr/internal/database"
 	"github.com/autobrr/dashbrr/internal/models"
 	"github.com/autobrr/dashbrr/internal/services/core"
 	"github.com/autobrr/dashbrr/internal/types"
@@ -41,7 +40,6 @@ func (e *ErrOverseerr) Error() string {
 
 type OverseerrService struct {
 	core.ServiceCore
-	db *database.DB
 }
 
 const (
@@ -64,20 +62,11 @@ func NewOverseerrService() models.ServiceHealthChecker {
 	service := &OverseerrService{}
 	service.Type = "overseerr"
 	service.DisplayName = "Overseerr"
-	service.Description = "Monitor and manage your Overseerr instance"
-	service.DefaultURL = "http://localhost:5055"
-	service.HealthEndpoint = "/api/v1/status"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
 func (s *OverseerrService) GetHealthEndpoint(baseURL string) (string, error) {
 	return core.RequestURL(baseURL, "/api/v1/status")
-}
-
-// SetDB sets the database instance for the service
-func (s *OverseerrService) SetDB(db *database.DB) {
-	s.db = db
 }
 
 // UpdateRequestStatus updates the status of a media request (approve/reject)

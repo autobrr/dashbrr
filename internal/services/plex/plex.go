@@ -24,13 +24,9 @@ type PlexService struct {
 
 func NewPlexService() models.ServiceHealthChecker {
 	service := &PlexService{
-		Type:           "plex",
-		DisplayName:    "Plex",
-		Description:    "Monitor and manage your Plex Media Server",
-		DefaultURL:     "http://localhost:32400",
-		HealthEndpoint: "/identity",
+		Type:        "plex",
+		DisplayName: "Plex",
 	}
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 

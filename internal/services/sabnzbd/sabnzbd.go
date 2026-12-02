@@ -5,7 +5,6 @@ package sabnzbd
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -27,26 +26,6 @@ const (
 	sabnzbdFailedLimit     = 10
 )
 
-type ErrSabnzbd struct {
-	Op       string
-	Err      error
-	HttpCode int
-}
-
-func (e *ErrSabnzbd) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("sabnzbd %s: server returned %s (%d)", e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("sabnzbd %s: %v", e.Op, e.Err)
-	}
-	return fmt.Sprintf("sabnzbd %s", e.Op)
-}
-
-func (e *ErrSabnzbd) Unwrap() error {
-	return e.Err
-}
-
 type SabnzbdService struct {
 	core.ServiceCore
 }
@@ -55,10 +34,6 @@ func NewSabnzbdService() models.ServiceHealthChecker {
 	service := &SabnzbdService{}
 	service.Type = "sabnzbd"
 	service.DisplayName = "SABnzbd"
-	service.Description = "Monitor and manage your SABnzbd instance"
-	service.DefaultURL = "http://localhost:8080"
-	service.HealthEndpoint = "/api"
-	service.SetTimeout(core.DefaultTimeout)
 	return service
 }
 
@@ -83,10 +58,10 @@ func (s *SabnzbdService) getJSON(
 	out any,
 ) error {
 	if strings.TrimSpace(baseURL) == "" {
-		return &ErrSabnzbd{Op: op, Err: errors.New("URL is required")}
+		return &core.ServiceError{Service: "sabnzbd", Op: op, Err: errors.New("URL is required")}
 	}
 	if strings.TrimSpace(apiKey) == "" {
-		return &ErrSabnzbd{Op: op, Err: errors.New("API key is required")}
+		return &core.ServiceError{Service: "sabnzbd", Op: op, Err: errors.New("API key is required")}
 	}
 
 	if query == nil {
@@ -97,29 +72,10 @@ func (s *SabnzbdService) getJSON(
 
 	requestURL, err := s.buildAPIURL(baseURL, query)
 	if err != nil {
-		return &ErrSabnzbd{Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
+		return &core.ServiceError{Service: "sabnzbd", Op: op, Err: fmt.Errorf("failed to build request URL: %w", err)}
 	}
 
-	resp, err := s.DoRequest(ctx, http.MethodGet, requestURL, nil, nil)
-	if err != nil {
-		return &ErrSabnzbd{Op: op, Err: fmt.Errorf("failed to make request: %w", err)}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return &ErrSabnzbd{Op: op, HttpCode: resp.StatusCode}
-	}
-
-	body, err := s.ReadBody(resp)
-	if err != nil {
-		return &ErrSabnzbd{Op: op, Err: fmt.Errorf("failed to read response: %w", err)}
-	}
-
-	if err := json.Unmarshal(body, out); err != nil {
-		return &ErrSabnzbd{Op: op, Err: fmt.Errorf("failed to parse response: %w", err)}
-	}
-
-	return nil
+	return s.GetJSON(ctx, "sabnzbd", op, requestURL, nil, out)
 }
 
 func (s *SabnzbdService) GetVersion(ctx context.Context, baseURL, apiKey string) (string, error) {
@@ -136,7 +92,7 @@ func (s *SabnzbdService) GetVersion(ctx context.Context, baseURL, apiKey string)
 
 	version := strings.TrimSpace(envelope.Version)
 	if version == "" {
-		return "", &ErrSabnzbd{Op: "get_version", Err: errors.New("version was empty")}
+		return "", &core.ServiceError{Service: "sabnzbd", Op: "get_version", Err: errors.New("version was empty")}
 	}
 
 	if err := s.CacheVersion(ctx, baseURL, version, sabnzbdVersionCacheTTL); err != nil {

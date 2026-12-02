@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -15,28 +16,6 @@ import (
 
 	"github.com/autobrr/dashbrr/internal/services/core"
 )
-
-// Custom error type for *arr services
-type ErrArr struct {
-	Service  string // Service name (e.g., "radarr", "sonarr")
-	Op       string // Operation that failed
-	Err      error  // Underlying error
-	HttpCode int    // HTTP status code if applicable
-}
-
-func (e *ErrArr) Error() string {
-	if e.HttpCode > 0 {
-		return fmt.Sprintf("%s %s: server returned %s (%d)", e.Service, e.Op, http.StatusText(e.HttpCode), e.HttpCode)
-	}
-	if e.Err != nil {
-		return fmt.Sprintf("%s %s: %v", e.Service, e.Op, e.Err)
-	}
-	return fmt.Sprintf("%s %s", e.Service, e.Op)
-}
-
-func (e *ErrArr) Unwrap() error {
-	return e.Err
-}
 
 type SystemStatusResponse struct {
 	Version string `json:"version"`
@@ -100,7 +79,7 @@ func GetArrSystemStatusWithVersion(
 	cacheVersion func(context.Context, string, string, time.Duration) error,
 ) (string, error) {
 	if url == "" {
-		return "", &ErrArr{Service: service, Op: "get_system_status", Err: fmt.Errorf("URL is required")}
+		return "", &core.ServiceError{Service: service, Op: "get_system_status", Err: errors.New("URL is required")}
 	}
 
 	// Check cache first using version-specific cache key
@@ -114,24 +93,24 @@ func GetArrSystemStatusWithVersion(
 
 	statusURL, err := core.RequestURL(url, "api", apiVersion, "system/status")
 	if err != nil {
-		return "", &ErrArr{Service: service, Op: "get_system_status", Err: err}
+		return "", &core.ServiceError{Service: service, Op: "get_system_status", Err: err}
 	}
 	ctx, cancel := context.WithTimeout(ctx, core.DefaultTimeout)
 	defer cancel()
 
 	resp, err := MakeArrRequest(ctx, http.MethodGet, statusURL, apiKey, nil)
 	if err != nil {
-		return "", &ErrArr{Service: service, Op: "get_system_status", Err: fmt.Errorf("failed to make request: %w", err)}
+		return "", &core.ServiceError{Service: service, Op: "get_system_status", Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", &ErrArr{Service: service, Op: "get_system_status", HttpCode: resp.StatusCode}
+		return "", &core.ServiceError{Service: service, Op: "get_system_status", HTTPCode: resp.StatusCode}
 	}
 
 	var status SystemStatusResponse
 	if err := json.NewDecoder(resp.Body).Decode(&status); err != nil {
-		return "", &ErrArr{Service: service, Op: "get_system_status", Err: fmt.Errorf("failed to parse response: %w", err)}
+		return "", &core.ServiceError{Service: service, Op: "get_system_status", Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 
 	// Cache version for 1 hour
@@ -142,20 +121,10 @@ func GetArrSystemStatusWithVersion(
 	return status.Version, nil
 }
 
-// GetArrSystemStatus provides a common implementation for getting system status using v3 API.
-func GetArrSystemStatus(
-	ctx context.Context,
-	service, url, apiKey string,
-	getVersionFromCache func(context.Context, string) string,
-	cacheVersion func(context.Context, string, string, time.Duration) error,
-) (string, error) {
-	return GetArrSystemStatusWithVersion(ctx, service, "v3", url, apiKey, getVersionFromCache, cacheVersion)
-}
-
 // CheckArrForUpdates provides a common implementation for checking updates
 func CheckArrForUpdatesWithVersion(ctx context.Context, service, apiVersion, url, apiKey string) (bool, error) {
 	if url == "" {
-		return false, &ErrArr{Service: service, Op: "check_for_updates", Err: fmt.Errorf("URL is required")}
+		return false, &core.ServiceError{Service: service, Op: "check_for_updates", Err: errors.New("URL is required")}
 	}
 
 	if apiVersion == "" {
@@ -164,19 +133,19 @@ func CheckArrForUpdatesWithVersion(ctx context.Context, service, apiVersion, url
 
 	updateURL, err := core.RequestURL(url, "api", apiVersion, "update")
 	if err != nil {
-		return false, &ErrArr{Service: service, Op: "check_for_updates", Err: err}
+		return false, &core.ServiceError{Service: service, Op: "check_for_updates", Err: err}
 	}
 	ctx, cancel := context.WithTimeout(ctx, core.DefaultTimeout)
 	defer cancel()
 
 	resp, err := MakeArrRequest(ctx, http.MethodGet, updateURL, apiKey, nil)
 	if err != nil {
-		return false, &ErrArr{Service: service, Op: "check_for_updates", Err: fmt.Errorf("failed to make request: %w", err)}
+		return false, &core.ServiceError{Service: service, Op: "check_for_updates", Err: fmt.Errorf("failed to make request: %w", err)}
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return false, &ErrArr{Service: service, Op: "check_for_updates", HttpCode: resp.StatusCode}
+		return false, &core.ServiceError{Service: service, Op: "check_for_updates", HTTPCode: resp.StatusCode}
 	}
 
 	type UpdateResponse struct {
@@ -186,7 +155,7 @@ func CheckArrForUpdatesWithVersion(ctx context.Context, service, apiVersion, url
 
 	var updates []UpdateResponse
 	if err := json.NewDecoder(resp.Body).Decode(&updates); err != nil {
-		return false, &ErrArr{Service: service, Op: "check_for_updates", Err: fmt.Errorf("failed to parse response: %w", err)}
+		return false, &core.ServiceError{Service: service, Op: "check_for_updates", Err: fmt.Errorf("failed to parse response: %w", err)}
 	}
 
 	// Check if there's any update available
@@ -197,11 +166,6 @@ func CheckArrForUpdatesWithVersion(ctx context.Context, service, apiVersion, url
 	}
 
 	return false, nil
-}
-
-// CheckArrForUpdates provides a common implementation for checking updates using v3 API.
-func CheckArrForUpdates(ctx context.Context, service, url, apiKey string) (bool, error) {
-	return CheckArrForUpdatesWithVersion(ctx, service, "v3", url, apiKey)
 }
 
 func ExtractMessageField(body []byte) string {
