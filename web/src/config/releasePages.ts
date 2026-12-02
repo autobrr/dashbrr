@@ -24,7 +24,7 @@ export const releasePages: Record<ServiceType, string | null> = {
   uptimekuma: "https://github.com/louislam/uptime-kuma/releases",
   tailscale: "https://tailscale.com/changelog",
   netbird: "https://github.com/netbirdio/netbird/releases",
-  maintainerr: "https://github.com/jorenn92/Maintainerr/releases/",
+  maintainerr: "https://github.com/Maintainerr/Maintainerr/releases/",
   qui: "https://github.com/autobrr/qui/releases/",
   general: null,
   other: null,
